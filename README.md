@@ -306,4 +306,4 @@ Each test also breaks its target on purpose and has to catch it. They don't repl
 
 ## Source and license
 
-Made and maintained by KanzeroG under the [MIT license](LICENSE). It includes MIT-licensed code whose notices are listed in [credits](CREDITS.md). PhotoCraft, Roblox Studio, and referenced Roblox assets keep their own licenses and terms.
+Maintained by KanzeroG under the [MIT license](LICENSE). It includes MIT-licensed code whose notice is listed in [credits](CREDITS.md). PhotoCraft, Roblox Studio, and referenced Roblox assets keep their own licenses and terms.
