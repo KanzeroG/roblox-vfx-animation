@@ -5,6 +5,7 @@ An Agent Skill for building Roblox visual effects and character animation with C
 You can ask in plain language, in English or another language ("bikin vfx slash", "animasi serang"). The skill can:
 
 - **Build effects:** impacts, explosions, ground slams, beams, trails, wind, lightning, auras, camera shake, and impact frames.
+- **Size effects to your avatars:** by default, effects are sized against your game's R6 or R15 character height. If you ask for a size ("60 studs", "a huge explosion", "as big as the tower"), the skill follows your request instead.
 - **Animate characters:** R15, R6, NPCs, and custom creature rigs, including rigging a model's loose parts.
 - **Draw textures:** white 4 × 4 flipbooks and sprite sheets in [PhotoCraft](#install-photocraft-optional) or Blender, without opening Studio.
 - **Reuse a gallery:** select layers from the bundled [VFX Pack](#download-the-vfx-pack) or your own `.rbxl` or `.rbxm` assets.

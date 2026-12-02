@@ -1,6 +1,6 @@
 ---
 name: roblox-vfx-animation
-description: Build and tune Roblox visual effects and animations through a Roblox Studio MCP - particles, beams, trails, slashes, hits, explosions, spells, auras, abilities, combat and skill effects, camera shake, impact frames, picking layers from a VFX pack, and R15/R6, NPC and creature animations (attacks, idles, walks, runs, rigging loose parts). Also draws VFX textures, sprite sheets and 4x4 flipbooks on their own, without Studio - white layers (hot core, body, rim, glow) assembled in PhotoCraft (mcp__photocraft__* or photocraft-cli), either drawn from polygon points or generated per layer with Codex and matched in PhotoCraft, or drawn with Blender, then checks the per-cell margin; it ships a tested sword-slash layer generator. Use it whenever the user asks for any Roblox effect, animation or VFX texture, even a small one or phrased casually ("bikin vfx", "buatkan efek slash", "animasi serang", "efek skill", "gambar aset VFX di PhotoCraft", "bikin spritesheet slash", "flipbook 4x4"), before drawing any PhotoCraft layer or writing any emitter, texture or KeyframeSequence.
+description: Build and tune Roblox visual effects and animations through a Roblox Studio MCP - particles, beams, trails, slashes, hits, explosions, spells, auras, abilities, combat and skill effects sized to R6/R15 characters or to the size the user asks for, camera shake, impact frames, picking layers from a VFX pack, and R15/R6, NPC and creature animations (attacks, idles, walks, runs, rigging loose parts). Also draws VFX textures, sprite sheets and 4x4 flipbooks on their own, without Studio - white layers (hot core, body, rim, glow) assembled in PhotoCraft (mcp__photocraft__* or photocraft-cli), either drawn from polygon points or generated per layer with Codex and matched in PhotoCraft, or drawn with Blender, then checks the per-cell margin; it ships a tested sword-slash layer generator. Use it whenever the user asks for any Roblox effect, animation or VFX texture, even a small one or phrased casually ("bikin vfx", "buatkan efek slash", "animasi serang", "efek skill", "gambar aset VFX di PhotoCraft", "bikin spritesheet slash", "flipbook 4x4"), before drawing any PhotoCraft layer or writing any emitter, texture or KeyframeSequence.
 ---
 
 # Roblox VFX and animation
@@ -46,6 +46,11 @@ pickup.
    or an Edit-mode preview), the viewing distance, and the reference images.
    Check the place's lighting. Load [vfx-design.md](references/vfx-design.md)
    and [vfx-craft.md](references/vfx-craft.md).
+   **Size:** if the user gave a size ("60 studs", "explosion besar", "as big
+   as the tower"), follow it. Otherwise check the rig (R6 or R15), measure
+   the character's height, and size the effect from the ladder in
+   [Size against the character](references/vfx-design.md#size-against-the-character).
+   Report the size you chose and why.
 2. **Plan the layers.** Break the effect, or its reference, into roles in the
    order they appear: anticipation, flash or core, body, rim, glow, debris,
    residue. Give each role its timing and budget. Keep silhouettes asymmetric,
@@ -74,8 +79,8 @@ pickup.
      matches the surface;
    - measured archives: [Hollow Purple](references/hollow-purple/README.md),
      [Explosion](references/explosion-patterns/README.md),
-     [Lightning](references/lightning-sequence.md), and
-     [team patterns](references/place1-reference-patterns.md);
+     [Lightning](references/lightning-sequence.md), and the measured team
+     orb in [vfx-motion.md](references/vfx-motion.md#orb-skeleton);
    - [engine-traps.md](references/engine-traps.md) for measured engine
      behaviour that breaks effects without an error.
 

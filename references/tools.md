@@ -25,6 +25,10 @@ Use this path when the user asks to inspect the effect in Workspace without Play
 2. Put the effect under one named Attachment or anchored model with a stable origin and a meaningful pose. Keep separate effects as sibling assets. An Edit-mode showcase needs only its visual instances and any preview code it uses. Install shared runtime helpers when the effect actually depends on them.
 3. Use enabled native emitters and scrolling textured Beams for continuous layers. For a staged burst, use an Edit-only preview driver with a single timed update, one burst per beat, and a gap before the loop repeats. Provide an explicit replay entry point and a held pose for inspection. Disconnect on removal, replacement, or Play. Clear previous particles when replaying, and reuse the same generated objects across loops.
 4. Capture the authored beats with the viewport in Edit mode, and verify that the preview can replay without accumulating instances. If a capture is blank, confirm the viewport is focused and the camera is framed on the asset. If green editor guides obscure fine detail, check Studio's Constraint Details overlay before changing the effect itself.
+   When the source effect uses custom textures and the deliverable must
+   not depend on them, rebuild their roles with procedural curves and
+   engine-bundled textures. Inspect reference assets without changing or
+   running their scripts.
 5. Leave the requested model in Workspace and remove temporary capture helpers. Give the Explorer path, the replay command if there is one, and the expected behavior after reopening. Editor connections are session-local. A saved pose or native layers can remain visible, and a procedural loop needs to be started again.
 
 ## Installing the player, builder and capture modules
