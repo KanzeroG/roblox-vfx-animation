@@ -57,7 +57,7 @@ pickup.
    with tapers.
 3. **Source each layer**, cheapest first:
    - **The VFX Pack or a project library.** Search
-     `assets/VFX-Pack-KanzeroGaming.rbxm` or the project's pack for meshes,
+     `assets/VfxPack.rbxm` or the project's pack for meshes,
      emitters, beams, and trails ([asset-library.md](references/asset-library.md)).
    - **Its own sprites or flipbook.** If a PhotoCraft MCP (`mcp__photocraft__*`)
      or `photocraft-cli` is available, use [vfx-photocraft.md](references/vfx-photocraft.md).
@@ -144,4 +144,4 @@ Rules for every effect:
 | `scripts/upload.mjs` | Open Cloud uploads with an API key, the fallback when the Studio MCP's `open_cloud_invoke` is not available (`tools.md`, "Uploading"). |
 | `scripts/inspect-pack.luau` | Searches the VFX Pack, extracts one model, or exports it as `build.lua` steps (`recipe`), with Lune (pinned in `aftman.toml`). |
 | `tests/` | Headless checks: `lune run tests/emit-scale.luau`, `node tests/animate-recipes.mjs`, `node tests/sheet-verify.mjs`. Each one also breaks its target on purpose and must catch it. |
-| `assets/VFX-Pack-KanzeroGaming.rbxm` | The bundled VFX Pack of emitters, meshes, beams, and trails. |
+| `assets/VfxPack.rbxm` | The bundled VFX Pack of emitters, meshes, beams, and trails. |

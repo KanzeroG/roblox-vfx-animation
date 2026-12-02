@@ -12,8 +12,44 @@ You can ask in plain language, in English or another language ("bikin vfx slash"
 
 The reference notes come from about 5,000 particle emitters in published effects, with measured examples for Hollow Purple, Explosion, and Lightning.
 
+## Showcase
+
+<!--
+  Put each GIF in docs/showcase/ with the file name shown, under about 5 MB and about 800 px wide,
+  then replace the "Coming soon" line in that cell with:
+  <img src="docs/showcase/slash.gif" alt="Sword slash" width="100%">
+-->
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <b>Sword slash</b><br>
+      <i>Coming soon</i> (<code>docs/showcase/slash.gif</code>)<br>
+      <sub>"Make a sword slash for my R15 basic attack, with a hit spark when it lands."</sub>
+    </td>
+    <td width="50%" align="center">
+      <b>Explosion</b><br>
+      <i>Coming soon</i> (<code>docs/showcase/explosion.gif</code>)<br>
+      <sub>"Make a huge finishing explosion, about 60 studs radius, with smoke and debris."</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <b>Lightning</b><br>
+      <i>Coming soon</i> (<code>docs/showcase/lightning.gif</code>)<br>
+      <sub>"Make a purple lightning strike on the target, with camera shake and an impact frame."</sub>
+    </td>
+    <td width="50%" align="center">
+      <b>Ground slam</b><br>
+      <i>Coming soon</i> (<code>docs/showcase/ground-slam.gif</code>)<br>
+      <sub>"Make a ground slam with a shockwave and debris that matches the floor."</sub>
+    </td>
+  </tr>
+</table>
+
 ## Contents
 
+- [Showcase](#showcase)
 - [What you need](#what-you-need)
 - [Install the skill](#install-the-skill)
 - [Connect Roblox Studio](#connect-roblox-studio)
@@ -146,11 +182,7 @@ For the best result, attach a reference image or a few still frames from a video
 
 ## Download the VFX Pack
 
-[Download VFX-Pack-KanzeroGaming.rbxm](https://github.com/KanzeroG/roblox-vfx-animation/raw/refs/heads/main/assets/VFX-Pack-KanzeroGaming.rbxm), then import it into Roblox Studio with **Explorer → Insert → Import Roblox Model**. It contains particle emitters, meshes, beams, and trails to use as a gallery when you choose layers for a new effect.
-
-Most meshes in the pack are uploaded by the **Kanzero Games** group. The particle, beam, and decal textures are public Creator Store images that remain owned by their original creators. Roblox checks access to restricted images, meshes, and sounds in the destination experience. If an asset does not load there, its owner can grant access or set it to Open Use. [Roblox asset permissions](https://create.roblox.com/docs/projects/assets/privacy)
-
-A project can also supply its own gallery as a `.rbxl`, or as smaller `.rbxm` prefabs. [Using an asset library](references/asset-library.md)
+[Download VfxPack.rbxm](https://github.com/KanzeroG/roblox-vfx-animation/raw/refs/heads/main/assets/VfxPack.rbxm) and import it in Studio with **Explorer → Insert → Import Roblox Model**. It holds ready-made emitters, meshes, beams, and trails that the skill can reuse. You can also point the skill at your own pack ([asset library guide](references/asset-library.md)).
 
 ## Upload assets to Roblox (optional)
 
@@ -228,6 +260,7 @@ Known engine and Studio MCP traps are listed in [references/engine-traps.md](ref
 | `templates/` | Luau modules for playing, building, and capturing effects, and an NPC animation loader. |
 | `scripts/` | Animation compiler, texture tools, PhotoCraft client, Blender jobs, and uploader. |
 | `assets/` | The VFX Pack. |
+| `docs/showcase/` | Showcase GIFs for this README. |
 | `tests/`, `evals/` | Automated checks and evaluation cases. |
 
 ## Contributing
