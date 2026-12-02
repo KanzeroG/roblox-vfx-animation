@@ -1,12 +1,43 @@
 # Roblox VFX Animation
 
-An Agent Skill for building Roblox visual effects and character animation in Claude Code and Codex. Use it to turn an image reference into a layered effect, tune an existing VFX asset, or build an animation with a repeatable Studio preview.
+An Agent Skill for building Roblox visual effects and character animation with Claude Code or Codex. It connects to Roblox Studio through MCP, builds effects and animations in your place, and checks the result with Studio screenshots.
 
-It covers impacts and explosions, beams and trails, wind and lightning, flipbooks, ground-matched debris, and R15, R6, and custom rigs. The reference notes include measured examples for Hollow Purple, Explosion, and Lightning.
+You can ask in plain language, in English or another language ("bikin vfx slash", "animasi serang"). The skill can:
 
-## Install
+- **Build effects:** impacts, explosions, ground slams, beams, trails, wind, lightning, auras, camera shake, and impact frames.
+- **Animate characters:** R15, R6, NPCs, and custom creature rigs, including rigging a model's loose parts.
+- **Draw textures:** white 4 × 4 flipbooks and sprite sheets in [PhotoCraft](#install-photocraft-optional) or Blender, without opening Studio.
+- **Reuse a gallery:** select layers from the bundled [VFX Pack](#download-the-vfx-pack) or your own `.rbxl` or `.rbxm` assets.
 
-Choose the command for your client. Run both commands if you use both clients.
+The reference notes come from about 5,000 particle emitters in published effects, with measured examples for Hollow Purple, Explosion, and Lightning.
+
+## Contents
+
+- [What you need](#what-you-need)
+- [Install the skill](#install-the-skill)
+- [Connect Roblox Studio](#connect-roblox-studio)
+- [Install PhotoCraft (optional)](#install-photocraft-optional)
+- [Try it](#try-it)
+- [Download the VFX Pack](#download-the-vfx-pack)
+- [Upload assets to Roblox (optional)](#upload-assets-to-roblox-optional)
+- [Run the tests](#run-the-tests)
+- [Troubleshooting](#troubleshooting)
+- [Source and license](#source-and-license)
+
+## What you need
+
+| Tool | Required | Used for |
+| --- | --- | --- |
+| [Claude Code](https://code.claude.com/docs) or [Codex CLI](https://developers.openai.com/codex/cli) | Yes | Running the skill. |
+| [Roblox Studio](https://create.roblox.com/docs/studio/setup) with its built-in MCP server | For effects and animation | Building in your place and taking screenshots. |
+| [Node.js](https://nodejs.org/) 18 or later | Yes | Animation, texture, and upload scripts. |
+| [PhotoCraft](#install-photocraft-optional) | Optional | Drawing flipbook layers and sprite sheets. |
+| [Blender](https://www.blender.org/download/) | Optional | Custom mesh shapes and rendered flipbooks. |
+| [Aftman](https://github.com/LPGhatguy/aftman) and Lune | Optional | Searching the VFX Pack and running the Luau tests. |
+
+## Install the skill
+
+Clone the repository into your client's skill folder. Use both commands if you use both clients.
 
 **Windows PowerShell**
 
@@ -15,38 +46,134 @@ git clone https://github.com/KanzeroG/roblox-vfx-animation.git "$env:USERPROFILE
 git clone https://github.com/KanzeroG/roblox-vfx-animation.git "$env:USERPROFILE/.agents/skills/roblox-vfx-animation"
 ```
 
-**macOS or Linux shell**
+**macOS or Linux**
 
 ```sh
 git clone https://github.com/KanzeroG/roblox-vfx-animation.git ~/.claude/skills/roblox-vfx-animation
 git clone https://github.com/KanzeroG/roblox-vfx-animation.git ~/.agents/skills/roblox-vfx-animation
 ```
 
-If the skill directory already exists, keep a backup of any local changes before replacing it. Start a fresh session, then invoke `/roblox-vfx-animation` in Claude Code or `$roblox-vfx-animation` in Codex.
+The first line of each block is for Claude Code and the second is for Codex.
 
-[Claude Code skill discovery](https://code.claude.com/docs/en/skills) · [Codex skill directories](https://developers.openai.com/api/reference/cli#use-the-cli-from-a-coding-agent)
+Start a new session, then invoke `/roblox-vfx-animation` in Claude Code or `$roblox-vfx-animation` in Codex. The skill also loads by itself when you ask for a Roblox effect, animation, or VFX texture.
+
+**Update** an existing install with `git pull` inside the skill folder. Back up any local changes first.
+
+[Claude Code skills](https://code.claude.com/docs/en/skills) · [Codex skills](https://developers.openai.com/codex/skills)
 
 ## Connect Roblox Studio
 
-Install Roblox Studio and connect its built-in MCP server to your client. The [Roblox Studio MCP guide](https://create.roblox.com/docs/studio/mcp) covers Quick Connect for Claude Code and Codex CLI. The workflow uses `execute_luau` and `screen_capture` for authoring and visual review.
+Roblox Studio includes an MCP server. Follow the [Roblox Studio MCP guide](https://create.roblox.com/docs/studio/mcp) to enable it and connect Claude Code or Codex with Quick Connect.
 
-Node.js 18 or later is needed for the bundled animation and texture tools. Blender is optional for custom mesh shapes and authored flipbooks.
+1. Update Roblox Studio to the latest version.
+2. Open the place you want to work in.
+3. Enable the MCP server and connect your client as the guide describes.
+4. Start a new client session so it loads the Studio tools.
+
+The skill uses `execute_luau` to build and `screen_capture` to review. It also uses `get_console_output`, `start_stop_play`, `insert_asset`, and `upload_image` when they are available. Tool names can change between Studio releases. If a tool is missing, check the guide for its current name.
+
+> [!WARNING]
+> `execute_luau` runs code in the open place with your permissions. Work in a test place or keep a saved copy before you start.
+
+## Install PhotoCraft (optional)
+
+[PhotoCraft](https://github.com/storytold/photocraft) is a free, open-source image editor from ArtCraft. This skill uses it to assemble flipbook layers with its headless `photocraft-cli`. You only need it to draw textures or sprite sheets. Effects and animation work without it.
+
+PhotoCraft is in early alpha, so commands and tool names may change between releases.
+
+### 1. Download
+
+| System | How to install |
+| --- | --- |
+| Windows | Download the installer from the [PhotoCraft releases page](https://github.com/storytold/photocraft/releases), or run `winget install --id ArtCraft.PhotoCraft -e`. |
+| macOS | Download from the [releases page](https://github.com/storytold/photocraft/releases), or run `brew install --cask photocraft`. For the CLI alone, run `brew install photocraft-cli`. |
+| Linux | Download the build for your system from the [releases page](https://github.com/storytold/photocraft/releases). |
+
+Download only from the official releases page or a package manager. Check the file against the release's `SHA256SUMS.txt` when one is provided.
+
+### 2. Find `photocraft-cli`
+
+The CLI is installed with the app. Check that it runs:
+
+```sh
+photocraft-cli --help
+```
+
+On Windows the installer may not add it to `PATH`. Look for `photocraft-cli.exe` in the install folder, usually under `C:\Program Files\` or `%LOCALAPPDATA%\Programs\`. Use its full path in the next step.
+
+### 3. Register the MCP server
+
+Choose a work folder for the textures. PhotoCraft can only read and write inside the folders you grant.
+
+**Claude Code**
+
+```sh
+claude mcp add photocraft --scope user -- "<path to photocraft-cli>" mcp --automation-read-root "<work folder>" --automation-write-root "<work folder>"
+```
+
+**Codex**
+
+```sh
+codex mcp add photocraft -- "<path to photocraft-cli>" mcp --automation-read-root "<work folder>" --automation-write-root "<work folder>"
+```
+
+Start a new session to load the `mcp__photocraft__*` tools. Without them, the skill can drive the CLI directly with `scripts/photocraft/mcp-client.mjs`. Set `PHOTOCRAFT_CLI` to the CLI's full path if it is not on `PATH`.
+
+### 4. Test it
+
+```sh
+node scripts/photocraft/slash-gen.mjs steps.json vfx_output/sword_slash
+node scripts/photocraft/mcp-client.mjs "<work folder>" steps.json
+node scripts/photocraft/sheet-verify.mjs "<work folder>/vfx_output/sword_slash" 4
+```
+
+This draws a 16-frame sword slash as four white sheets (`slash_hot_core`, `slash_body`, `slash_rim`, `slash_glow`) and checks each one. The [PhotoCraft guide](references/vfx-photocraft.md) has the full workflow.
 
 ## Try it
 
+Copy one of these prompts into your client:
+
 > Use the Roblox VFX Animation skill in my test place. Make a ground slam from this reference image. Use a brief flash, a widening shockwave, and debris that matches the surface. Leave an Edit-mode preview so I can inspect the effect.
 
-A project can supply its own asset gallery as a `.rbxl` or smaller `.rbxm` prefabs. The skill can inspect it for useful meshes, emitters, beams, and trails. [Using an asset library](references/asset-library.md)
+> Make a purple lightning strike that hits the selected part, with a short camera shake and an impact frame.
+
+> Give this NPC an idle, a walk, and a heavy two-handed sword attack. Wire them so the walk follows its speed.
+
+> Draw a 4 × 4 sword slash flipbook in PhotoCraft as four white layers: hot core, body, rim, and glow.
+
+For the best result, attach a reference image or a few still frames from a video, and name the place and the object the effect should play on.
 
 ## Download the VFX Pack
 
-[Download VFX-Pack-KanzeroGaming.rbxm](https://github.com/KanzeroG/roblox-vfx-animation/raw/refs/heads/main/assets/VFX-Pack-KanzeroGaming.rbxm) and import it into Roblox Studio with **Explorer → Insert → Import Roblox Model**. The library contains particle emitters, meshes, beams, and trails. Use it as a gallery when selecting layers for a new effect.
+[Download VFX-Pack-KanzeroGaming.rbxm](https://github.com/KanzeroG/roblox-vfx-animation/raw/refs/heads/main/assets/VFX-Pack-KanzeroGaming.rbxm), then import it into Roblox Studio with **Explorer → Insert → Import Roblox Model**. It contains particle emitters, meshes, beams, and trails to use as a gallery when you choose layers for a new effect.
 
 Most meshes in the pack are uploaded by the **Kanzero Games** group. The particle, beam, and decal textures are public Creator Store images that remain owned by their original creators. Roblox checks access to restricted images, meshes, and sounds in the destination experience. If an asset does not load there, its owner can grant access or set it to Open Use. [Roblox asset permissions](https://create.roblox.com/docs/projects/assets/privacy)
 
+A project can also supply its own gallery as a `.rbxl`, or as smaller `.rbxm` prefabs. [Using an asset library](references/asset-library.md)
+
+## Upload assets to Roblox (optional)
+
+Textures, meshes, and animations made outside Studio can be uploaded with `scripts/upload.mjs`, which uses the [Open Cloud Assets API](https://create.roblox.com/docs/cloud/guides/usage-assets).
+
+1. Create an API key at [Creator Hub → Open Cloud → API Keys](https://create.roblox.com/dashboard/credentials) with **Assets** read and write access.
+2. Set the key and the creator in your shell:
+
+   ```sh
+   export ROBLOX_API_KEY="<your key>"
+   export ROBLOX_USER_ID="<your user ID>"   # or ROBLOX_GROUP_ID for a group
+   ```
+
+3. Upload:
+
+   ```sh
+   node scripts/upload.mjs Decal vfx_output/slash_body.png "Slash Body"
+   ```
+
+Every upload is moderated and permanent, so upload only finished files. An animation plays in a live game only for the place's owner, so upload it under the same user or group that owns the place. Keep your API key out of the repository.
+
 ## Run the tests
 
-From the skill folder, with Node 18+ and Lune (`aftman install`):
+From the skill folder, with Node 18 or later and Lune (`aftman install`):
 
 ```sh
 lune run tests/emit-scale.luau
@@ -54,8 +181,36 @@ node tests/animate-recipes.mjs
 node tests/sheet-verify.mjs
 ```
 
-They cover the effect player's scale and tint, every animation recipe in `references/character-animation.md`, and the flipbook sheet checker. Each one also breaks its target on purpose and must catch it. They do not replace a look in Studio.
+They cover the effect player's scale and tint, every animation recipe in `references/character-animation.md`, and the flipbook sheet checker. Each test also breaks its target on purpose and must catch the fault. The tests do not replace a visual check in Studio.
+
+## Troubleshooting
+
+| Problem | What to check |
+| --- | --- |
+| The skill does not load | Confirm the folder name is `roblox-vfx-animation` and it contains `SKILL.md`. Start a new session. |
+| Studio tools are missing | Confirm the Studio MCP server is enabled and the place is open, then start a new session. |
+| The screenshot is blank | Focus the Studio viewport and frame the camera on the effect. |
+| Changes to a module do not apply | Studio caches `require` results in Edit mode. Delete the ModuleScript and create a new one. |
+| `photocraft-cli` is not found | Use the full path to the executable, or set `PHOTOCRAFT_CLI`. |
+| An asset does not load in your game | Its owner must grant access, or set it to Open Use. |
+
+Known engine and Studio MCP traps are listed in [references/engine-traps.md](references/engine-traps.md).
+
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| `SKILL.md` | Entry point and workflow for the agent. |
+| `references/` | Topic guides for effects, motion, textures, animation, and tools. |
+| `templates/` | Luau modules for playing, building, and capturing effects, and an NPC animation loader. |
+| `scripts/` | Animation compiler, texture tools, PhotoCraft client, Blender jobs, and uploader. |
+| `assets/` | The VFX Pack. |
+| `tests/`, `evals/` | Automated checks and evaluation cases. |
+
+## Contributing
+
+Issues and pull requests are welcome. When you add an engine trap or a recipe, include how you measured it in Studio, and run the tests before you open a pull request.
 
 ## Source and license
 
-This project builds on [adnvli/vfxskill](https://github.com/adnvli/vfxskill) and keeps its original [MIT license](LICENSE) and [third-party notices](third_party/roblox-brain-LICENSE.txt). See [credits](CREDITS.md) for the upstream revision. Referenced Roblox assets retain their own terms and permissions.
+This project builds on [adnvli/vfxskill](https://github.com/adnvli/vfxskill) and keeps its original [MIT license](LICENSE) and [third-party notices](third_party/roblox-brain-LICENSE.txt). See [credits](CREDITS.md) for the upstream revision and other contributors. PhotoCraft, Roblox Studio, and referenced Roblox assets keep their own licenses and terms.
