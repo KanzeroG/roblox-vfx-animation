@@ -19,8 +19,7 @@
 //
 // Prints the absolute PNG path on success. On failure prints the end of the Codex log
 // and exits non-zero. Codex runs in a workspace-write sandbox, so it writes into a
-// temporary folder and this script copies the result to <out.png>. That handoff follows
-// github.com/oakplank/gpt-image-bridge (MIT).
+// temporary folder and this script copies the result to <out.png>.
 
 import { spawn } from "node:child_process";
 import fs from "node:fs";
