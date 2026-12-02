@@ -51,20 +51,35 @@ Each effect above was built by the skill from the prompt under it, in an empty t
 
 The skill plans the layers, builds them in your place, takes screenshots, and fixes what looks wrong. It then gives you a one-line command to replay the effect.
 
+## Why I draw VFX in layers
+
+Most AI image tools hand you one finished, full-colour picture. That works for a thumbnail. For a particle it doesn't: the colour is baked in, Roblox can't recolour it, and you can't separate the glow from the core.
+
+So I split every texture into white layers: a hot core, the body, a thin rim and a soft glow. [PhotoCraft](#install-photocraft-optional) assembles them. It builds the 4 × 4 grid, keeps every layer pure white, blurs the glow and leaves a margin so no frame touches its cell edge. In Studio each layer gets its own emitter and its own `Color`. One slash sheet can then be a blue sword, a red claw or a green poison cut without redrawing anything.
+
+The shapes come from two places, and I mix them all the time:
+
+- **Slashes, claws and shards** are drawn from polygon points by a script (`scripts/photocraft/slash-gen.mjs`), because each frame has to line up with the next.
+- **Painterly textures** come from Codex, one layer at a time. It draws the body once per stage. PhotoCraft derives the core and glow from it and masks every other layer to the body's shape so they stay aligned.
+
+If you have both Claude Code and the Codex CLI, use both. Codex CLI can generate images, and that's where it earns its place: torn fire edges, smoky wisps, magic runes, anything with texture that would take hundreds of polygon points to fake. I let Claude plan the effect and build it in Studio, and hand the complex layers to Codex. Then PhotoCraft lines everything up.
+
+The rule I keep coming back to: don't ask for the finished picture. Ask for the parts.
+
 ## Contents
 
 - [Showcase](#showcase)
 - [Quick start](#quick-start)
+- [Why I draw VFX in layers](#why-i-draw-vfx-in-layers)
 - [What you need](#what-you-need)
 - [Install the skill](#install-the-skill)
 - [Connect Roblox Studio](#connect-roblox-studio)
 - [Install PhotoCraft (optional)](#install-photocraft-optional)
+- [Set up Codex CLI (optional)](#set-up-codex-cli-for-generated-layers-optional)
 - [Try it](#try-it)
 - [Download the VFX Pack](#download-the-vfx-pack)
 - [Upload assets to Roblox (optional)](#upload-assets-to-roblox-optional)
-- [Run the tests](#run-the-tests)
 - [Troubleshooting](#troubleshooting)
-- [Project layout](#project-layout)
 - [Contributing](#contributing)
 - [Source and license](#source-and-license)
 
@@ -73,6 +88,7 @@ The skill plans the layers, builds them in your place, takes screenshots, and fi
 | Tool | Required | Used for |
 | --- | --- | --- |
 | [Claude Code](https://code.claude.com/docs) or [Codex CLI](https://developers.openai.com/codex/cli) | Yes | Running the skill. |
+| [Codex CLI](#set-up-codex-cli-for-generated-layers-optional) next to Claude Code | Optional | Generating complex texture layers (fire, smoke, runes). |
 | [Roblox Studio](https://create.roblox.com/docs/studio/setup) with its built-in MCP server | For effects and animation | Building in your place and taking screenshots. |
 | [Node.js](https://nodejs.org/) 18 or later | Yes | Animation, texture, and upload scripts. |
 | [PhotoCraft](#install-photocraft-optional) | Optional | Drawing flipbook layers and sprite sheets. |
@@ -173,6 +189,35 @@ node scripts/photocraft/sheet-verify.mjs "<work folder>/vfx_output/sword_slash" 
 
 This draws a 16-frame sword slash as four white sheets (`slash_hot_core`, `slash_body`, `slash_rim`, `slash_glow`) and checks each one. The [PhotoCraft guide](references/vfx-photocraft.md) has the full workflow.
 
+## Set up Codex CLI for generated layers (optional)
+
+You only need this if you want generated texture layers. Effects, animation and polygon-drawn sheets work without it. Codex makes the images with OpenAI's image model on your ChatGPT plan, so there is no API key and no per-image bill.
+
+1. Install it (needs Node.js):
+
+   ```sh
+   npm install -g @openai/codex
+   ```
+
+2. Log in. This opens a browser, so run it yourself:
+
+   ```sh
+   codex login
+   ```
+
+3. Check that it worked:
+
+   ```sh
+   codex login status         # should say "Logged in using ChatGPT"
+   codex features list        # image_generation should be on
+   ```
+
+   If `image_generation` is off, your plan doesn't include image generation.
+
+After that, ask for a generated layer ("make the fire body with Codex, then build the sheet in PhotoCraft") and the skill runs its bundled `scripts/codex-layer.mjs` for you. That script adds the layer rules (white on transparent, padding, no scenery) and can take the body as a reference so every layer lines up. Each image takes about 1 to 6 minutes. Plan the effect in Claude Code and let Codex make the complex layers. The [PhotoCraft guide](references/vfx-photocraft.md#generated-layers-from-codex-fixed-in-photocraft) has the full recipe.
+
+On Windows, npm's global folder is sometimes missing from `PATH` in a fresh shell. If `codex` isn't found, add `%APPDATA%\npm` to `PATH`.
+
 ## Try it
 
 Copy one of these prompts into your client:
@@ -232,18 +277,6 @@ Keep your API key out of the repository and out of the chat.
 - Every upload is moderated and permanent. Open Cloud cannot delete an asset, so upload only finished files.
 - An animation plays in a live game only for the place's owner. Upload it under the user or group that owns the game.
 
-## Run the tests
-
-From the skill folder, with Node 18 or later and Lune (`aftman install`):
-
-```sh
-lune run tests/emit-scale.luau
-node tests/animate-recipes.mjs
-node tests/sheet-verify.mjs
-```
-
-They cover the effect player's scale and tint, every animation recipe in `references/character-animation.md`, and the flipbook sheet checker. Each test also breaks its target on purpose and must catch the fault. The tests do not replace a visual check in Studio.
-
 ## Troubleshooting
 
 | Problem | What to check |
@@ -253,26 +286,23 @@ They cover the effect player's scale and tint, every animation recipe in `refere
 | The screenshot is blank | Focus the Studio viewport and frame the camera on the effect. |
 | Changes to a module do not apply | Studio caches `require` results in Edit mode. Delete the ModuleScript and create a new one. |
 | `photocraft-cli` is not found | Use the full path to the executable, or set `PHOTOCRAFT_CLI`. |
+| `codex` is not found, or images fail | Add npm's global folder to `PATH`, then check `codex login status` and `codex features list`. |
 | An asset does not load in your game | Its owner must grant access, or set it to Open Use. |
 | `open_cloud_invoke` is missing or refused | Update Studio, publish the game, turn on API Services access, and grant asset permissions in MCP Permissions. |
 
 Known engine and Studio MCP traps are listed in [references/engine-traps.md](references/engine-traps.md).
 
-## Project layout
-
-| Path | Contents |
-| --- | --- |
-| `SKILL.md` | Entry point and workflow for the agent. |
-| `references/` | Topic guides for effects, motion, textures, animation, and tools. |
-| `templates/` | Luau modules for playing, building, and capturing effects, and an NPC animation loader. |
-| `scripts/` | Animation compiler, texture tools, PhotoCraft client, Blender jobs, and uploader. |
-| `assets/` | The VFX Pack. |
-| `docs/showcase/` | Showcase GIFs for this README. |
-| `tests/`, `evals/` | Automated checks and evaluation cases. |
-
 ## Contributing
 
-Issues and pull requests are welcome. When you add an engine trap or a recipe, include how you measured it in Studio, and run the tests before you open a pull request.
+Issues and pull requests are welcome. When you add an engine trap or a recipe, say how you measured it in Studio. Run the tests from the skill folder before you open a pull request (Node 18+ and Lune via `aftman install`):
+
+```sh
+lune run tests/emit-scale.luau
+node tests/animate-recipes.mjs
+node tests/sheet-verify.mjs
+```
+
+Each test also breaks its target on purpose and has to catch it. They don't replace looking at the effect in Studio.
 
 ## Source and license
 
