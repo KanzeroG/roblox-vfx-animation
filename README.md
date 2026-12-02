@@ -306,4 +306,4 @@ Each test also breaks its target on purpose and has to catch it. They don't repl
 
 ## Source and license
 
-This project builds on [adnvli/vfxskill](https://github.com/adnvli/vfxskill) and keeps its original [MIT license](LICENSE) and [third-party notices](third_party/roblox-brain-LICENSE.txt). See [credits](CREDITS.md) for the upstream revision and other contributors. PhotoCraft, Roblox Studio, and referenced Roblox assets keep their own licenses and terms.
+Made and maintained by KanzeroG under the [MIT license](LICENSE). It includes MIT-licensed code whose notices are listed in [credits](CREDITS.md). PhotoCraft, Roblox Studio, and referenced Roblox assets keep their own licenses and terms.

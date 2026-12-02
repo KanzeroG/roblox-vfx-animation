@@ -1,9 +1,8 @@
 # Engine traps
 
 Each trap below was measured in Roblox Studio (Edit mode, an unsaved test
-place, 2026-11-14) unless it says otherwise. The list started from the traps
-another skill set reports (rxz VFX + SFX and rxz Animation + Cutscenes, by
-1nird). Only the ones that reproduced here are written as rules. The ones that
+place, 2026-11-14) unless it says otherwise. The list started from traps
+reported by other Roblox skill sets. Only the ones that reproduced here are written as rules. The ones that
 did not reproduce are listed at the end, so nobody adds them back without
 measuring again.
 
@@ -28,7 +27,7 @@ measuring again.
 - **Read an emitter by naming its properties.** A generic property dump can
   leave out most of a ParticleEmitter. `scripts/inspect-pack.luau recipe` lists
   every property it carries, per class. To copy an effect, use that list or
-  `extract`, not a dump. (Reported by rxz for a Studio MCP property reader. Not
+  `extract`, not a dump. (Reported elsewhere for a Studio MCP property reader. Not
   measured here.)
 - **Tint multiplies.** `VFX.play(..., { tint = ... })` in
   `templates/vfx/emit.lua` multiplies each authored colour. It recolours a white
