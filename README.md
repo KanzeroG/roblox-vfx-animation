@@ -1,8 +1,8 @@
 # Roblox VFX Animation
 
-An Agent Skill for building Roblox visual effects and character animation with Claude Code or Codex. It connects to Roblox Studio through MCP, builds effects and animations in your place, and checks the result with Studio screenshots.
+Describe an effect in one sentence and get it built in your Roblox place. This Agent Skill lets Claude Code or Codex make visual effects and character animation directly in Roblox Studio through MCP, then check its own work with Studio screenshots.
 
-You can ask in plain language, in English or another language ("bikin vfx slash", "animasi serang"). The skill can:
+You can ask in plain language, in English or another language ("bikin vfx slash", "animasi serang"). You do not need to know particle settings, Luau, or how emitters work. The skill can:
 
 - **Build effects:** impacts, explosions, ground slams, beams, trails, wind, lightning, auras, camera shake, and impact frames.
 - **Size effects to your avatars:** by default, effects are sized against your game's R6 or R15 character height. If you ask for a size ("60 studs", "a huge explosion", "as big as the tower"), the skill follows your request instead.
@@ -41,9 +41,20 @@ The reference notes come from about 5,000 particle emitters in published effects
   </tr>
 </table>
 
+Each effect above was built by the skill from the prompt under it, in an empty test place, with no assets uploaded. Every texture comes from the bundled [VFX Pack](#download-the-vfx-pack) or from Roblox's built-in textures. Every effect can be replayed in Edit mode.
+
+## Quick start
+
+1. **Install the skill.** Run `git clone https://github.com/KanzeroG/roblox-vfx-animation.git ~/.claude/skills/roblox-vfx-animation` (see [Install the skill](#install-the-skill) for Windows and Codex).
+2. **Connect Roblox Studio.** Open a test place and turn on Studio's MCP server ([Connect Roblox Studio](#connect-roblox-studio)).
+3. **Ask for an effect.** Start a new session and type something like *"make a fire punch for my R15 character with a hit spark"*.
+
+The skill plans the layers, builds them in your place, takes screenshots, and fixes what looks wrong. It then gives you a one-line command to replay the effect.
+
 ## Contents
 
 - [Showcase](#showcase)
+- [Quick start](#quick-start)
 - [What you need](#what-you-need)
 - [Install the skill](#install-the-skill)
 - [Connect Roblox Studio](#connect-roblox-studio)
@@ -53,6 +64,8 @@ The reference notes come from about 5,000 particle emitters in published effects
 - [Upload assets to Roblox (optional)](#upload-assets-to-roblox-optional)
 - [Run the tests](#run-the-tests)
 - [Troubleshooting](#troubleshooting)
+- [Project layout](#project-layout)
+- [Contributing](#contributing)
 - [Source and license](#source-and-license)
 
 ## What you need
