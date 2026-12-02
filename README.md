@@ -214,7 +214,7 @@ You only need this if you want generated texture layers. Effects, animation and 
 
    If `image_generation` is off, your plan doesn't include image generation.
 
-After that, ask for a generated layer ("make the fire body with Codex, then build the sheet in PhotoCraft") and the skill runs `codex exec` for you. Each image takes about 1 to 6 minutes. Plan the effect in Claude Code and let Codex make the complex layers. The [PhotoCraft guide](references/vfx-photocraft.md#generated-layers-from-codex-fixed-in-photocraft) has the full recipe.
+After that, ask for a generated layer ("make the fire body with Codex, then build the sheet in PhotoCraft") and the skill runs its bundled `scripts/codex-layer.mjs` for you. That script adds the layer rules (white on transparent, padding, no scenery) and can take the body as a reference so every layer lines up. Each image takes about 1 to 6 minutes. Plan the effect in Claude Code and let Codex make the complex layers. The [PhotoCraft guide](references/vfx-photocraft.md#generated-layers-from-codex-fixed-in-photocraft) has the full recipe.
 
 On Windows, npm's global folder is sometimes missing from `PATH` in a fresh shell. If `codex` isn't found, add `%APPDATA%\npm` to `PATH`.
 

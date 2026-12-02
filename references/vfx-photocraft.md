@@ -120,14 +120,25 @@ Geometry rules, learned by drawing and reviewing the sheets:
 Use this path when the look matters more than exact frame-to-frame geometry:
 painterly smoke, fire tongues, magic wisps, or a style the user supplies as a
 reference. Follow [Generated textures from a mockup](vfx-textures.md#generated-textures-from-a-mockup).
-Generate one layer at a time with the Codex CLI (`codex exec`, logged in with
-a ChatGPT plan that includes image generation; see the README's Codex
-section). Describe each layer in the prompt: white on
-transparent, its role (core, body, rim, or glow), the shape and edge, its
-orientation, and the empty padding.
+Generate one layer at a time with the bundled `scripts/codex-layer.mjs`. It
+runs the Codex CLI's image tool, which needs `npm install -g @openai/codex`
+and `codex login` with a ChatGPT plan that includes image generation (see the
+README's Codex section):
+
+```sh
+node SKILL_DIR/scripts/codex-layer.mjs <read root>/fire_body_peak.png --role body "a single upward flame tongue, curving right"
+node SKILL_DIR/scripts/codex-layer.mjs <read root>/fire_core_peak.png --role core --ref <read root>/fire_body_peak.png "the same flame tongue"
+```
+
+`--role` (`body`, `core`, `rim`, `glow` or `sprite`) adds the layer rules to
+the prompt: pure white on transparent, padding on every side, and no scenery,
+text or baked lighting. Your own words only describe the shape, its edge and
+its orientation. `--ref` attaches the body, so a core or rim keeps the same
+shape and position. The script prints the PNG's path, or the end of the Codex
+log if it fails.
 
 Generate each frame or layer as its own PNG into the PhotoCraft read root.
-Each `codex exec` image call takes 1 to 6 minutes, so run it in the background. Then
+Each call takes 1 to 6 minutes, so run it in the background. Then
 assemble and clean it in PhotoCraft. This recipe was run end to end on an
 impact star:
 
@@ -171,8 +182,8 @@ instead, and let PhotoCraft make the layers agree:
    changes shape (grow, peak, break apart), three or four images rather than
    sixteen. The body sets the silhouette that every other layer follows.
 2. **Core and rim from the body.** Generate them with the body attached as a
-   reference, so the composition matches: `codex exec -i body_peak.png ...`.
-   In the prompt, ask for only that
+   reference, so the composition matches: `codex-layer.mjs ... --role core
+   --ref body_peak.png`. In the prompt, ask for only that
    part of the same shape, in the same position and scale. Or draw the core
    and rim procedurally on the generated body.
 3. **Match in PhotoCraft.** Place every layer of a frame with the same
