@@ -1,4 +1,20 @@
+<div align="center">
+
 # Roblox VFX Animation
+
+**Describe an effect in one sentence. Get it built in Roblox Studio.**
+
+[![GitHub stars](https://img.shields.io/github/stars/KanzeroG/roblox-vfx-animation?style=flat&logo=github&label=Stars)](https://github.com/KanzeroG/roblox-vfx-animation/stargazers)
+[![License: MIT](https://img.shields.io/github/license/KanzeroG/roblox-vfx-animation?style=flat)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/KanzeroG/roblox-vfx-animation?style=flat)](https://github.com/KanzeroG/roblox-vfx-animation/commits/main)
+<br>
+[![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill-D97757?style=flat)](https://code.claude.com/docs/en/skills)
+[![Codex skill](https://img.shields.io/badge/Codex-skill-111111?style=flat)](https://developers.openai.com/codex/skills)
+[![Roblox Studio MCP](https://img.shields.io/badge/Roblox%20Studio-MCP-00A2FF?style=flat&logo=roblox&logoColor=white)](https://create.roblox.com/docs/studio/mcp)
+
+[Showcase](#showcase) · [Quick start](#quick-start) · [Install](#install-the-skill) · [VFX Pack](#download-the-vfx-pack) · [Troubleshooting](#troubleshooting)
+
+</div>
 
 Describe an effect in one sentence and get it built in your Roblox place. This Agent Skill lets Claude Code or Codex make visual effects and character animation directly in Roblox Studio through MCP, then check its own work with Studio screenshots.
 
@@ -307,3 +323,13 @@ Each test also breaks its target on purpose and has to catch it. They don't repl
 ## Source and license
 
 Maintained by KanzeroG under the [MIT license](LICENSE). It includes MIT-licensed code whose notice is listed in [credits](CREDITS.md). PhotoCraft, Roblox Studio, and referenced Roblox assets keep their own licenses and terms.
+
+---
+
+<div align="center">
+
+If this skill saves you time, please give it a ⭐. It helps other Roblox developers find it.
+
+Made with ♥ by [KanzeroG](https://github.com/KanzeroG)
+
+</div>
