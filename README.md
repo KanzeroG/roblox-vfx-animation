@@ -62,6 +62,8 @@ The shapes come from two places, and I mix them all the time:
 - **Slashes, claws and shards** are drawn from polygon points by a script (`scripts/photocraft/slash-gen.mjs`), because each frame has to line up with the next.
 - **Painterly textures** come from Codex, one layer at a time. It draws the body once per stage. PhotoCraft derives the core and glow from it and masks every other layer to the body's shape so they stay aligned.
 
+If you have both Claude Code and the Codex CLI, use both. Codex CLI can generate images, and that's where it earns its place: torn fire edges, smoky wisps, magic runes, anything with texture that would take hundreds of polygon points to fake. I let Claude plan the effect and build it in Studio, and hand the complex layers to Codex. Then PhotoCraft lines everything up.
+
 The rule I keep coming back to: don't ask for the finished picture. Ask for the parts.
 
 ## Contents
