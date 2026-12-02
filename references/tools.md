@@ -4,7 +4,8 @@ How to do each step of the skill with what you have:
 
 - the **Roblox Studio MCP**: `execute_luau` to build and run code, `screen_capture`
   to look at the viewport, `get_console_output` for errors and prints,
-  `start_stop_play` for playtests, `insert_asset` and `upload_image`;
+  `start_stop_play` for playtests, `insert_asset`, `upload_image`, and
+  `open_cloud_invoke` for uploads through Open Cloud;
 - a **shell** to run this skill's Node and Python scripts;
 - **Blender** on the command line or through a Blender MCP, for textures and
   mesh shapes, and **PhotoCraft** for flipbook layers (`vfx-photocraft.md`).
@@ -243,11 +244,27 @@ with the uploaded `rbxassetid://<imageId>` before calling the work done.
 Every upload is moderated and permanent. Upload only settled files, and say
 how many uploads you are about to make before making them.
 
-- **Textures:** try the Studio MCP's `upload_image` first. Otherwise
-  `node SKILL_DIR/scripts/upload.mjs Decal file.png` and use the printed
-  `imageId` as `rbxassetid://<imageId>` (never the decal id).
-- **Meshes:** `node SKILL_DIR/scripts/upload.mjs Model shape.glb`, then
-  `insert_asset` with the asset id, then read its size back and scale it.
+Pick the first route that is available:
+
+1. **Studio MCP Open Cloud (`open_cloud_invoke`).** Recent Studio builds let
+   the MCP server call Open Cloud with the signed-in user's account, so no API
+   key is needed. It works only when the open place belongs to a published
+   game the user can manage, **Enable Studio Access to API Services** is on in
+   Game Settings › Security, the asset read and write permissions are granted
+   in Studio's MCP Permissions tab, and the file sits in an approved upload
+   folder. Read the tool's input schema before the first call. Uploads are
+   owned by the game's owner, which is also what an animation needs to play in
+   the live game. If the tool is missing or refuses, tell the user which of
+   these settings is off rather than working around it.
+2. **`upload_image`** for a single texture, when the Studio MCP has it.
+3. **`scripts/upload.mjs`** with an Open Cloud API key (below).
+
+- **Textures:** use the returned `imageId` as `rbxassetid://<imageId>`
+  (never the decal id). With the script:
+  `node SKILL_DIR/scripts/upload.mjs Decal file.png`.
+- **Meshes:** upload the `.glb` as a Model
+  (`node SKILL_DIR/scripts/upload.mjs Model shape.glb`), then `insert_asset`
+  with the asset id, then read its size back and scale it.
 - **Animations:** see above.
 
 `upload.mjs` needs `ROBLOX_API_KEY` (an Open Cloud key with Assets read and

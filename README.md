@@ -70,7 +70,7 @@ Roblox Studio includes an MCP server. Follow the [Roblox Studio MCP guide](https
 3. Enable the MCP server and connect your client as the guide describes.
 4. Start a new client session so it loads the Studio tools.
 
-The skill uses `execute_luau` to build and `screen_capture` to review. It also uses `get_console_output`, `start_stop_play`, `insert_asset`, and `upload_image` when they are available. Tool names can change between Studio releases. If a tool is missing, check the guide for its current name.
+The skill uses `execute_luau` to build and `screen_capture` to review. It also uses `get_console_output`, `start_stop_play`, `insert_asset`, `upload_image`, and `open_cloud_invoke` when they are available. Tool names can change between Studio releases. If a tool is missing, check the guide for its current name.
 
 > [!WARNING]
 > `execute_luau` runs code in the open place with your permissions. Work in a test place or keep a saved copy before you start.
@@ -153,7 +153,23 @@ A project can also supply its own gallery as a `.rbxl`, or as smaller `.rbxm` pr
 
 ## Upload assets to Roblox (optional)
 
-Textures, meshes, and animations made outside Studio can be uploaded with `scripts/upload.mjs`, which uses the [Open Cloud Assets API](https://create.roblox.com/docs/cloud/guides/usage-assets).
+Textures, meshes, and animations made outside Studio must be uploaded before they work in a live game. The skill supports two routes.
+
+### Option A: Studio MCP with Open Cloud (recommended)
+
+Recent versions of the Roblox Studio MCP server can call Open Cloud through your signed-in account, with the `open_cloud_invoke` tool. You do not need an API key. Follow [Use Open Cloud with the Studio MCP server](https://create.roblox.com/docs/studio/mcp-open-cloud):
+
+1. Open a place that belongs to a **published** game you can manage.
+2. In **Game Settings → Security**, turn on **Enable Studio Access to API Services**.
+3. Click the **MCP** button at the bottom right of Studio and open **MCP Permissions**. Allow asset read and write only.
+4. Add the folder that holds your textures (for example, the PhotoCraft work folder) as an approved upload folder.
+5. Start a new client session, then ask the skill to upload the finished files.
+
+Grant only the permissions you need. Broader Open Cloud permissions can publish to the live game or spend Robux. Try this in a test copy of your game first.
+
+### Option B: Upload script with an API key
+
+Use `scripts/upload.mjs`, which calls the [Open Cloud Assets API](https://create.roblox.com/docs/cloud/guides/usage-assets), when the Studio route is not available.
 
 1. Create an API key at [Creator Hub → Open Cloud → API Keys](https://create.roblox.com/dashboard/credentials) with **Assets** read and write access.
 2. Set the key and the creator in your shell:
@@ -169,7 +185,12 @@ Textures, meshes, and animations made outside Studio can be uploaded with `scrip
    node scripts/upload.mjs Decal vfx_output/slash_body.png "Slash Body"
    ```
 
-Every upload is moderated and permanent, so upload only finished files. An animation plays in a live game only for the place's owner, so upload it under the same user or group that owns the place. Keep your API key out of the repository.
+Keep your API key out of the repository and out of the chat.
+
+### Before you upload
+
+- Every upload is moderated and permanent. Open Cloud cannot delete an asset, so upload only finished files.
+- An animation plays in a live game only for the place's owner. Upload it under the user or group that owns the game.
 
 ## Run the tests
 
@@ -193,6 +214,7 @@ They cover the effect player's scale and tint, every animation recipe in `refere
 | Changes to a module do not apply | Studio caches `require` results in Edit mode. Delete the ModuleScript and create a new one. |
 | `photocraft-cli` is not found | Use the full path to the executable, or set `PHOTOCRAFT_CLI`. |
 | An asset does not load in your game | Its owner must grant access, or set it to Open Use. |
+| `open_cloud_invoke` is missing or refused | Update Studio, publish the game, turn on API Services access, and grant asset permissions in MCP Permissions. |
 
 Known engine and Studio MCP traps are listed in [references/engine-traps.md](references/engine-traps.md).
 

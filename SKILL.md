@@ -136,7 +136,7 @@ Rules for every effect:
 | `scripts/blender_job.py`, `scripts/vfx_blender.py` | Run a Blender job with the `fx.*` texture and mesh helpers. |
 | `scripts/photocraft/` | PhotoCraft MCP stdio client, sword-slash layer generator, sheet margin verifier, and review render. |
 | `scripts/texture-tool.mjs` | Checks flipbook sheets, and previews textures in Studio without uploading. |
-| `scripts/upload.mjs` | Open Cloud uploads of textures, meshes, and animations. |
+| `scripts/upload.mjs` | Open Cloud uploads with an API key, the fallback when the Studio MCP's `open_cloud_invoke` is not available (`tools.md`, "Uploading"). |
 | `scripts/inspect-pack.luau` | Searches the VFX Pack, extracts one model, or exports it as `build.lua` steps (`recipe`), with Lune (pinned in `aftman.toml`). |
 | `tests/` | Headless checks: `lune run tests/emit-scale.luau`, `node tests/animate-recipes.mjs`, `node tests/sheet-verify.mjs`. Each one also breaks its target on purpose and must catch it. |
 | `assets/VFX-Pack-KanzeroGaming.rbxm` | The bundled VFX Pack of emitters, meshes, beams, and trails. |
