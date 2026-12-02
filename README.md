@@ -14,34 +14,28 @@ The reference notes come from about 5,000 particle emitters in published effects
 
 ## Showcase
 
-<!--
-  Put each GIF in docs/showcase/ with the file name shown, under about 5 MB and about 800 px wide,
-  then replace the "Coming soon" line in that cell with:
-  <img src="docs/showcase/slash.gif" alt="Sword slash" width="100%">
--->
-
 <table>
   <tr>
     <td width="50%" align="center">
       <b>Sword slash</b><br>
-      <i>Coming soon</i> (<code>docs/showcase/slash.gif</code>)<br>
+      <img src="docs/showcase/slash.gif" alt="Sword slash" width="100%"><br>
       <sub>"Make a sword slash for my R15 basic attack, with a hit spark when it lands."</sub>
     </td>
     <td width="50%" align="center">
       <b>Explosion</b><br>
-      <i>Coming soon</i> (<code>docs/showcase/explosion.gif</code>)<br>
+      <img src="docs/showcase/explosion.gif" alt="Explosion" width="100%"><br>
       <sub>"Make a huge finishing explosion, about 60 studs radius, with smoke and debris."</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
       <b>Lightning</b><br>
-      <i>Coming soon</i> (<code>docs/showcase/lightning.gif</code>)<br>
+      <img src="docs/showcase/lightning.gif" alt="Lightning" width="100%"><br>
       <sub>"Make a purple lightning strike on the target, with camera shake and an impact frame."</sub>
     </td>
     <td width="50%" align="center">
       <b>Ground slam</b><br>
-      <i>Coming soon</i> (<code>docs/showcase/ground-slam.gif</code>)<br>
+      <img src="docs/showcase/ground-slam.gif" alt="Ground slam" width="100%"><br>
       <sub>"Make a ground slam with a shockwave and debris that matches the floor."</sub>
     </td>
   </tr>
