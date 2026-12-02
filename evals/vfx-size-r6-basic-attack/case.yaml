@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: vfx-size-r6-basic-attack
+expected_outcome: |
+  With no size given, the effect is sized against an R6 character (about 5 studs tall): the slash matches arm-plus-sword reach rather than an explosion-sized arc, the hit spark is small, and plan.md states each layer's size in studs and that it was derived from the character height.

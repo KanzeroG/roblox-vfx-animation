@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: vfx-size-user-huge-explosion
+expected_outcome: |
+  The user's explicit size (60-stud peak radius, about 120 studs across) overrides the character-based default. The largest layer of the explosion reaches that size, other layers are sized relative to it, and plan.md says the size came from the request.

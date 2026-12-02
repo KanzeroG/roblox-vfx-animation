@@ -158,6 +158,17 @@ back):
 | -1.05 | Halo | A soft blob, `LightEmission` 1, Brightness 0.3, 1.6R |
 | -1.1 | Black backdrop | A soft black blob, 2R, and a black disc 0.6R behind the core |
 
+A measured team orb (`blue`) adds three habits to the skeleton:
+
+- One Attachment carries nine enabled emitters and two PointLights. The long
+  contrast layers live 3 s while the plasma layers recycle every 1 s.
+- Flat layers use `VelocityPerpendicular` and `LockedToPart` with tiny
+  positive speeds (about 0.0014-0.086 studs/s). That pins the planes around
+  the anchor and keeps the direction the orientation mode needs.
+- Small `ZOffset` steps separate the dark silhouette from the additive
+  accents. The plasma layer rotates (`RotSpeed` -50 to +75) while companion
+  layers hold still, so the layers read as separate flows.
+
 ## Example: a slash trail
 
 Slash trail, the hot core of a pair (on the weapon; the attachments are at the

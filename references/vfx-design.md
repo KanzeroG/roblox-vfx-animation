@@ -35,6 +35,10 @@ How far to trust a number:
     one hue and short. Its hits last about 1 s and are cleaned up by 3 s.
   - **An ultimate** is staged. It roots the caster for seconds, charges, uses
     camera and screen work, and leaves craters and scorch marks.
+- **Size it against the character first.** Players judge an effect's size
+  against the avatar standing next to it, so start from the rig and only then
+  adjust for viewing distance. See [Size against the character](#size-against-the-character)
+  below.
 - **Size the payoff for where the player sees it.** A projectile's impact
   lands at the end of its range, so a 40-stud throw is watched from about 50
   studs. At 50 studs a 16:9 screen at the default field of view is about 125
@@ -75,6 +79,77 @@ How far to trust a number:
   smoke column or rising debris.
 - **Ask for the game's style** when it is not clear. An effect that fits the
   game beats a busy one.
+
+### Size against the character
+
+**The user's size wins.** When the request names a size, build to it and
+skip the defaults below:
+
+- **A number** ("60 studs", "radius 20") is taken literally. Say whether you
+  read it as a radius or a diameter.
+- **A comparison** ("as big as the house", "covers the arena") is measured
+  in the place with `GetExtentsSize()` on that object.
+- **A word** moves the default one tier: "small", "kecil" or "subtle" goes
+  one tier down; "big", "besar", "huge", "raksasa", "massive" or "nuke"
+  goes one tier up or to the top of the tier. "2× bigger" multiplies the
+  current size.
+
+State the size you chose and its basis in the report ("explosion peak
+radius 45 studs, about 9× character height, as asked for 'huge'"), so the
+user can correct it in one reply.
+
+**Otherwise, measure the rig.** Default avatars are about 5 studs tall, but
+body scales, Rthro, custom characters and `Model:ScaleTo` change that. Read
+the real height `H` before sizing anything:
+
+```luau
+local char = workspace:FindFirstChildWhichIsA("Model") -- or a player's character / the dummy
+local hum = char:FindFirstChildOfClass("Humanoid")
+return hum.RigType.Name, char:GetExtentsSize()
+```
+
+| Rig | Typical height `H` | Notes |
+| --- | --- | --- |
+| R6 | 5 studs (2 legs, 2 torso, 1 head), 4 wide at the arms | Fixed proportions. Parts: `Torso`, `Right Arm`, `Left Leg`. The root sits 3 studs above the floor. |
+| R15 | 4.5–6 studs; about 5.2 at default scales | Varies with `BodyHeightScale` and body type. Parts: `UpperTorso`, `RightHand`, `LeftFoot`. Read `H` rather than assuming 5. |
+
+Both rigs have `RightGripAttachment` (weapon), `RootAttachment` on the
+`HumanoidRootPart` (body centre) and `HatAttachment` or `HairAttachment`
+(head). Attach to those so one effect works on both rigs. Use `Torso` or
+`UpperTorso` only when the rig is known.
+
+**Default size ladder**, in multiples of `H`. Each size is the peak of the
+effect's largest layer. The measured stud ranges above map onto these tiers
+for `H = 5`; the biggest finishing explosions reach the top tier:
+
+| Effect | Peak size (diameter) | At `H = 5` |
+| --- | --- | --- |
+| Hit spark, muzzle flash, small pickup | 0.3–1 H | 1.5–5 studs |
+| Sword slash, punch arc, melee trail | 1–2.5 H, matched to weapon reach | 5–12 studs |
+| Aura, buff, shield around the body | 1.2–1.6 H tall, close around the rig | 6–8 studs |
+| One hit of a barrage, basic skill impact | 2–2.5 H | 10–13 studs |
+| Ground slam, AoE circle | 4–8 H across | 20–40 studs |
+| Skill's finishing explosion | 8–20 H | 40–100 studs |
+| Ultimate, single projectile that is the whole skill | 20–60 H | 100–300 studs |
+
+A slash or punch that is much wider than the reach of the arm reads as a
+different, bigger move. An aura wider than about 2 H swallows the
+character's silhouette.
+
+**Author once at `H = 5`, scale at runtime.** Build the template for a
+5-stud character and pass the ratio to `VFX.play`, so the same effect fits
+scaled avatars, giants and the user's explicit size:
+
+```luau
+local AUTHORED_H = 5
+local h = character:GetExtentsSize().Y
+VFX.play(template, cf, { scale = (h / AUTHORED_H) * (sizeMultiplier or 1) })
+```
+
+`scale` resizes particle size, speed, beams, trails, meshes and lights
+together ([tools.md](tools.md#reusing-one-effect-at-another-size-or-colour)).
+Scaling up by a large factor also raises the effect's screen cost, so check
+`countScale` on big effects.
 
 ## 2. Colour
 

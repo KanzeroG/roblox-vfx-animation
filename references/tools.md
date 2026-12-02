@@ -4,7 +4,8 @@ How to do each step of the skill with what you have:
 
 - the **Roblox Studio MCP**: `execute_luau` to build and run code, `screen_capture`
   to look at the viewport, `get_console_output` for errors and prints,
-  `start_stop_play` for playtests, `insert_asset` and `upload_image`;
+  `start_stop_play` for playtests, `insert_asset`, `upload_image`, and
+  `open_cloud_invoke` for uploads through Open Cloud;
 - a **shell** to run this skill's Node and Python scripts;
 - **Blender** on the command line or through a Blender MCP, for textures and
   mesh shapes, and **PhotoCraft** for flipbook layers (`vfx-photocraft.md`).
@@ -24,6 +25,10 @@ Use this path when the user asks to inspect the effect in Workspace without Play
 2. Put the effect under one named Attachment or anchored model with a stable origin and a meaningful pose. Keep separate effects as sibling assets. An Edit-mode showcase needs only its visual instances and any preview code it uses. Install shared runtime helpers when the effect actually depends on them.
 3. Use enabled native emitters and scrolling textured Beams for continuous layers. For a staged burst, use an Edit-only preview driver with a single timed update, one burst per beat, and a gap before the loop repeats. Provide an explicit replay entry point and a held pose for inspection. Disconnect on removal, replacement, or Play. Clear previous particles when replaying, and reuse the same generated objects across loops.
 4. Capture the authored beats with the viewport in Edit mode, and verify that the preview can replay without accumulating instances. If a capture is blank, confirm the viewport is focused and the camera is framed on the asset. If green editor guides obscure fine detail, check Studio's Constraint Details overlay before changing the effect itself.
+   When the source effect uses custom textures and the deliverable must
+   not depend on them, rebuild their roles with procedural curves and
+   engine-bundled textures. Inspect reference assets without changing or
+   running their scripts.
 5. Leave the requested model in Workspace and remove temporary capture helpers. Give the Explorer path, the replay command if there is one, and the expected behavior after reopening. Editor connections are session-local. A saved pose or native layers can remain visible, and a procedural loop needs to be started again.
 
 ## Installing the player, builder and capture modules
@@ -243,11 +248,27 @@ with the uploaded `rbxassetid://<imageId>` before calling the work done.
 Every upload is moderated and permanent. Upload only settled files, and say
 how many uploads you are about to make before making them.
 
-- **Textures:** try the Studio MCP's `upload_image` first. Otherwise
-  `node SKILL_DIR/scripts/upload.mjs Decal file.png` and use the printed
-  `imageId` as `rbxassetid://<imageId>` (never the decal id).
-- **Meshes:** `node SKILL_DIR/scripts/upload.mjs Model shape.glb`, then
-  `insert_asset` with the asset id, then read its size back and scale it.
+Pick the first route that is available:
+
+1. **Studio MCP Open Cloud (`open_cloud_invoke`).** Recent Studio builds let
+   the MCP server call Open Cloud with the signed-in user's account, so no API
+   key is needed. It works only when the open place belongs to a published
+   game the user can manage, **Enable Studio Access to API Services** is on in
+   Game Settings › Security, the asset read and write permissions are granted
+   in Studio's MCP Permissions tab, and the file sits in an approved upload
+   folder. Read the tool's input schema before the first call. Uploads are
+   owned by the game's owner, which is also what an animation needs to play in
+   the live game. If the tool is missing or refuses, tell the user which of
+   these settings is off rather than working around it.
+2. **`upload_image`** for a single texture, when the Studio MCP has it.
+3. **`scripts/upload.mjs`** with an Open Cloud API key (below).
+
+- **Textures:** use the returned `imageId` as `rbxassetid://<imageId>`
+  (never the decal id). With the script:
+  `node SKILL_DIR/scripts/upload.mjs Decal file.png`.
+- **Meshes:** upload the `.glb` as a Model
+  (`node SKILL_DIR/scripts/upload.mjs Model shape.glb`), then `insert_asset`
+  with the asset id, then read its size back and scale it.
 - **Animations:** see above.
 
 `upload.mjs` needs `ROBLOX_API_KEY` (an Open Cloud key with Assets read and
