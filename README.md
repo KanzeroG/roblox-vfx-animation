@@ -51,10 +51,24 @@ Each effect above was built by the skill from the prompt under it, in an empty t
 
 The skill plans the layers, builds them in your place, takes screenshots, and fixes what looks wrong. It then gives you a one-line command to replay the effect.
 
+## Why I draw VFX in layers
+
+Most AI image tools hand you one finished, full-colour picture. That works for a thumbnail. For a particle it doesn't: the colour is baked in, Roblox can't recolour it, and you can't separate the glow from the core.
+
+So I split every texture into white layers: a hot core, the body, a thin rim and a soft glow. [PhotoCraft](#install-photocraft-optional) assembles them. It builds the 4 × 4 grid, keeps every layer pure white, blurs the glow and leaves a margin so no frame touches its cell edge. In Studio each layer gets its own emitter and its own `Color`. One slash sheet can then be a blue sword, a red claw or a green poison cut without redrawing anything.
+
+The shapes come from two places, and I mix them all the time:
+
+- **Slashes, claws and shards** are drawn from polygon points by a script (`scripts/photocraft/slash-gen.mjs`), because each frame has to line up with the next.
+- **Painterly textures** come from Codex, one layer at a time. It draws the body once per stage. PhotoCraft derives the core and glow from it and masks every other layer to the body's shape so they stay aligned.
+
+The rule I keep coming back to: don't ask for the finished picture. Ask for the parts.
+
 ## Contents
 
 - [Showcase](#showcase)
 - [Quick start](#quick-start)
+- [Why I draw VFX in layers](#why-i-draw-vfx-in-layers)
 - [What you need](#what-you-need)
 - [Install the skill](#install-the-skill)
 - [Connect Roblox Studio](#connect-roblox-studio)
