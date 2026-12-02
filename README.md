@@ -2,7 +2,9 @@
 
 # Roblox VFX Animation
 
-**Describe an effect in one sentence. Get it built in Roblox Studio.**
+**An Agent Skill for Claude Code and Codex that builds Roblox VFX and animation.**
+
+Describe an effect in one sentence. Get it built in Roblox Studio.
 
 [![GitHub stars](https://img.shields.io/github/stars/KanzeroG/roblox-vfx-animation?style=flat&logo=github&label=Stars)](https://github.com/KanzeroG/roblox-vfx-animation/stargazers)
 [![License: MIT](https://img.shields.io/github/license/KanzeroG/roblox-vfx-animation?style=flat)](LICENSE)
