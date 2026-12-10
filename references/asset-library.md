@@ -41,6 +41,21 @@ lune run scripts/inspect-pack.luau recipe assets/VfxPack.rbxm 1/43 HealAoe.json
 
 Checked 2026-11-14: HealAoe (5 emitters) and a linked Beam rebuilt in Studio with every texture and both links in place.
 
+## Pack meshes from code
+
+A script cannot set `MeshId`, but it can make the MeshPart:
+`AssetService:CreateMeshPartAsync(Content.fromUri("rbxassetid://<meshId>"))`.
+Do it once at load, name each mesh by its role (`FloorWave`, `FlatShock`,
+`VortexShock`, `Crescent`, `Ring`, `Dome`), and keep them under a
+`ReplicatedStorage.VFX.Meshes` folder to clone per effect.
+
+One "mesh pulse" helper covers most impact meshes: clone, grow from `size0` to
+`size1`, spin, and fade `Transparency` over a short duration, stepped by a
+`Bind.clock` handle so hitstop freezes it ([anim-vfx-sync.md](anim-vfx-sync.md#code-driven-effects-bindclock)).
+Neon reads as glowing light; SmoothPlastic in a dark colour makes the shadow
+or smoke version of the same mesh (a dark dome, a black floor wave). Floor
+waves, shock rings and domes cover most slams and landings.
+
 ## Apply the selected assets
 
 1. Break the image into roles such as silhouette, underlay, core, directional streak, and residue. Select the smallest set of parts, meshes, beams, or emitters that can reproduce those roles. Compare each candidate's shape at the intended gameplay distance.

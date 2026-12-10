@@ -105,6 +105,49 @@ do
 	near(light.Color.B, 0.25, "light tint")
 end
 
+-- Rig-agnostic anchor resolution for R15 and R6 characters.
+do
+	local r6 = Instance.new("Model")
+	local r6Root = Instance.new("Part")
+	r6Root.Name = "HumanoidRootPart"
+	r6Root.Parent = r6
+	local r6Arm = Instance.new("Part")
+	r6Arm.Name = "Right Arm"
+	r6Arm.Parent = r6
+	local r6Torso = Instance.new("Part")
+	r6Torso.Name = "Torso"
+	r6Torso.Parent = r6
+
+	local handInst, handOff = VFX.resolveAnchor(r6, "RightHand")
+	if handInst ~= r6Arm then
+		failures += 1
+		print("FAIL R6 RightHand should resolve to Right Arm")
+	end
+	near(handOff.Position.Y, -1, "R6 RightHand tip offset")
+	local groundInst, groundOff = VFX.resolveAnchor(r6, "Ground")
+	if groundInst ~= r6Root then
+		failures += 1
+		print("FAIL R6 Ground should resolve to HumanoidRootPart")
+	end
+	if groundOff.Position.Y >= 0 then
+		failures += 1
+		print("FAIL R6 Ground offset should be negative Y")
+	end
+
+	local r15 = Instance.new("Model")
+	local r15Hand = Instance.new("Part")
+	r15Hand.Name = "RightHand"
+	r15Hand.Parent = r15
+	local grip = Instance.new("Attachment")
+	grip.Name = "RightGripAttachment"
+	grip.Parent = r15Hand
+	local r15Inst = VFX.resolveAnchor(r15, "RightHand")
+	if r15Inst ~= grip then
+		failures += 1
+		print("FAIL R15 RightHand should resolve to RightGripAttachment")
+	end
+end
+
 -- The self-test: a broken scale must be caught, or these checks prove nothing.
 do
 	local model, core = build()

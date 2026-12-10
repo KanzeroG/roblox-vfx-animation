@@ -7,6 +7,7 @@ You can ask in plain language, in English or another language ("bikin vfx slash"
 - **Build effects:** impacts, explosions, ground slams, beams, trails, wind, lightning, auras, camera shake, and impact frames.
 - **Size effects to your avatars:** by default, effects are sized against your game's R6 or R15 character height. If you ask for a size ("60 studs", "a huge explosion", "as big as the tower"), the skill follows your request instead.
 - **Animate characters:** R15, R6, NPCs, and custom creature rigs, including rigging a model's loose parts.
+- **Choreograph character skills:** sync R6/R15 animation markers directly to body-attached auras, dynamic tendrils/trails, multi-beat slams, hitstop, and camera punch with automatic interrupt cleanup, plus target reactions (grab, lift, knockback, ragdoll, fling) on client-side stand-ins.
 - **Draw textures:** white 4 × 4 flipbooks and sprite sheets in [PhotoCraft](#install-photocraft-optional) or Blender, without opening Studio.
 - **Reuse a gallery:** select layers from the bundled [VFX Pack](#download-the-vfx-pack) or your own `.rbxl` or `.rbxm` assets.
 
@@ -298,6 +299,7 @@ Issues and pull requests are welcome. When you add an engine trap or a recipe, s
 
 ```sh
 lune run tests/emit-scale.luau
+lune run tests/reaction.luau
 node tests/animate-recipes.mjs
 node tests/sheet-verify.mjs
 ```

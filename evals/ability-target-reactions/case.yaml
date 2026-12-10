@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: ability-target-reactions
+expected_outcome: |
+  The agent wires an R15 grab-and-throw ability whose NPC targets react on the animation's markers: it animates client-local stand-ins of the server NPCs (originals hidden locally and restored on reset and on cancel) instead of unanchoring or moving the server NPCs from the client, holds/lifts/slams them by driving an anchored root along a weighted path (limp limbs via ragdoll or a stated rigid choice), throws them with a ballistic velocity or Reaction.launch with landing bursts on contact, varies per-target timing with a fixed seed, and leaves damage and knockback on the server.
