@@ -3627,6 +3627,13 @@ if (!result2.ok) {
 }
 var { sequence, report, failing, waived } = result2.value;
 var rig = model ?? rigFor(sequence.rig);
+var markerTimeline = [];
+for (const kf of sequence.keyframes) {
+  for (const m of kf.markers ?? []) {
+    markerTimeline.push({ time: Number(num(kf.time)), name: m.name, value: m.value ?? "" });
+  }
+}
+markerTimeline.sort((a, b) => a.time - b.time);
 var summary = {
   ok: failing.length === 0,
   name: sequence.name,
@@ -3637,6 +3644,7 @@ var summary = {
   keyframes: sequence.keyframes.length,
   poses: sequence.keyedPoseCount,
   markers: sequence.markerCount,
+  markerTimeline,
   inBetweens: sequence.inBetweenCount,
   failing,
   waived,

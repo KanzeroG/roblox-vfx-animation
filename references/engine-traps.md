@@ -34,6 +34,30 @@ measuring again.
   texture and only darkens a texture that already has colour. This is why the
   skill draws white layers ([vfx-photocraft.md](vfx-photocraft.md)).
 
+The next six were seen while building a multi-target ability in Studio
+(2026-12). `templates/vfx/reaction.lua` works around the first four:
+
+- **A client cannot simulate parts it does not own.** Unanchoring a server
+  NPC or dummy on the client does not make it fall or fly. Clone it on the
+  client, hide the original locally, and animate the clone
+  (`Reaction.proxies`, [anim-vfx-sync.md](anim-vfx-sync.md#5-target-reactions-grab-lift-knockback-knockdown-fling)).
+- **`Clone()` on a player character returns nil**, because characters are
+  `Archivable = false`. Set it true for the clone, then put it back.
+- **A client cannot register PhysicsService collision groups.** Stop a body's
+  own parts colliding with `NoCollisionConstraint` pairs instead.
+- **Physics does not pause for hitstop or a Capture hold.** Those pause
+  AnimationTracks and VFX handles only, so a flying body keeps flying while
+  everything else is frozen. Anchor it for the hold (`Reaction.launch` does
+  this at time scale 0). Trails also keep their last segment during a hold.
+- **`GuiObject.Rotation` turns about the centre of the box**, not its anchor
+  point. Speed lines built from rotated Frames cross at random points unless
+  each has `AnchorPoint = (0.5, 0.5)` and sits at
+  `centre + direction * (radius + length / 2)`.
+- **Smoke near the floor is cut flat.** Particles intersecting the floor
+  render as a hard, dark half-dome. Lift them with an upward `Acceleration`
+  (about 1.2 × size), more transparency and a `ZOffset`, and spawn flat
+  floor parts at floor + 0.04 studs, never below it.
+
 ## Animation
 
 - **Legacy `Cubic` easing runs backwards. `CubicV2` does not.** Sampled at a
@@ -70,6 +94,22 @@ measuring again.
   Not every MCP build allows it: the Studio Assistant's built-in MCP refused
   with `HttpService request denied: domain 127.0.0.1:8766 is not in the
   Assistant HTTP allowlist`. When that happens, paste the source instead.
+- **`require` caches a ModuleScript.** When you reinstall a module during a
+  session, put the new source in a NEW ModuleScript (or a clone) rather than
+  editing the required one. Parse-check a large module by cloning it and
+  `pcall(require, clone)` before you swap it in.
+- **Capturing from `execute_luau` loads a second copy of your modules** in the
+  plugin's VM. Two copies of a module that binds render steps by fixed names
+  log `UnbindFromRenderStep removed different functions with same reference
+  name`. `bind.lua` suffixes its names per load for this reason; do the same in
+  any module that calls `BindToRenderStep`.
+- **The Edit data model is not reachable while a playtest runs**; stop the
+  playtest before editing the place. `execute_luau` also cannot read
+  `Lighting.Technology`; ask the user or read it in the Properties pane.
+- **Not every console error is yours.** Lines such as `rbxassetid://... Asset
+  type does not match` can come from an installed plugin. Check whether the id
+  appears in your code before chasing it; a plain playtest without captures is
+  the cleanest console check.
 - **Check which place an MCP instance has open before you change anything.**
   `game.Name` can read "Place1" in a published game. Use the `name`, `placeId`
   and `persistedToCloud` that `list_roblox_studios` returns, and work only in

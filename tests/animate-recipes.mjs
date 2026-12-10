@@ -33,24 +33,38 @@ function run(json, flags) {
   const file = join(work, `${json.name}.json`);
   writeFileSync(file, JSON.stringify(json));
   try {
-    execFileSync(process.execPath, [animate, file, ...flags], { stdio: "pipe" });
-    return 0;
+    const out = execFileSync(process.execPath, [animate, file, ...flags], { stdio: "pipe", encoding: "utf8" });
+    return { code: 0, summary: JSON.parse(out) };
   } catch (error) {
-    return error.status ?? -1;
+    return { code: error.status ?? -1, summary: null };
   }
 }
 
 let failures = 0;
+let markerChecked = 0;
 for (const { heading, json, flags } of recipes) {
-  const code = run(json, flags);
+  const { code, summary } = run(json, flags);
   if (code !== 0) {
     failures++;
     console.log(`FAIL ${heading}: exit ${code}`);
+    continue;
+  }
+  const expectedMarkers = json.keyframes.reduce((n, k) => n + (k.markers?.length ?? 0), 0);
+  if (expectedMarkers > 0) {
+    markerChecked++;
+    if (!Array.isArray(summary?.markerTimeline) || summary.markerTimeline.length !== expectedMarkers) {
+      failures++;
+      console.log(`FAIL ${heading}: expected ${expectedMarkers} markerTimeline entries, got ${summary?.markerTimeline?.length}`);
+    }
   }
 }
 if (recipes.length < 5) {
   failures++;
   console.log(`FAIL found only ${recipes.length} recipes; the heading pattern no longer matches the doc`);
+}
+if (markerChecked < 2) {
+  failures++;
+  console.log(`FAIL expected at least 2 recipes with markers, checked ${markerChecked}`);
 }
 
 // Sabotage: each broken copy must be refused (1) or fail a check (3).
@@ -70,7 +84,7 @@ if (wave) {
   sabotage.push({ label: "unknown joint name", json: broken, flags: wave.flags });
 }
 for (const { label, json, flags } of sabotage) {
-  const code = run(json, flags);
+  const { code } = run(json, flags);
   if (code === 0) {
     failures++;
     console.log(`FAIL sabotage not caught: ${label}`);

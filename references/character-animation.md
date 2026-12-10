@@ -361,6 +361,28 @@ with `CubicV2 Out`, and the last key returns to the guard.
   flick of the blade alone needs no waiver.
 - For a thrust, keep the arm aimed forward and move `Weapon` to `[-90, 0, 0]`.
 
+### ShadowWhip (one shot, multi-beat VFX markers, `--grounded`)
+
+```json
+{ "name": "ShadowWhipR15", "rig": "R15", "priority": "Action2", "easing": { "style": "CubicV2", "direction": "InOut" }, "keyframes": [
+  { "time": 0, "joints": { "Root": { "position": [0, 0, 0], "rotation": [0, 0, 0] }, "Waist": { "rotation": [0, 0, 0] }, "Neck": { "rotation": [0, 0, 0] }, "LeftHip": { "aimAt": [-0.55, -2.93, 0] }, "RightHip": { "aimAt": [0.55, -2.93, 0] }, "LeftShoulder": { "aim": [-0.15, -1, 0.1] }, "LeftElbow": { "bend": 12 }, "RightShoulder": { "aim": [0.15, -1, 0.1] }, "RightElbow": { "bend": 12 } } },
+  { "time": 0.35, "name": "Charge", "markers": [{ "name": "Charge", "value": "ground" }], "joints": { "Root": { "position": [0, -0.35, 0], "rotation": [-6, 0, 0] }, "Waist": { "rotation": [-8, 0, 0] }, "Neck": { "rotation": [12, 0, 0] }, "LeftHip": { "aimAt": [-0.7, -2.93, 0.25] }, "RightHip": { "aimAt": [0.7, -2.93, -0.25] }, "LeftShoulder": { "aim": [-0.85, -0.35, 0.35] }, "LeftElbow": { "bend": 55 }, "RightShoulder": { "aim": [0.85, -0.35, 0.35] }, "RightElbow": { "bend": 55 } } },
+  { "time": 0.95, "name": "Cast", "markers": [{ "name": "Cast", "value": "tendrils" }], "joints": { "Root": { "position": [0, -0.25, 0], "rotation": [-4, 15, 0] }, "Waist": { "rotation": [-6, 12, 0] }, "Neck": { "rotation": [8, -22, 0] }, "LeftHip": { "aimAt": [-0.7, -2.93, 0.25] }, "RightHip": { "aimAt": [0.7, -2.93, -0.25] }, "LeftShoulder": { "aim": [-0.45, -0.75, -0.35] }, "LeftElbow": { "bend": 40 }, "RightShoulder": { "aim": [0.15, 0.1, 1] }, "RightElbow": { "bend": 10 } } },
+  { "time": 1.65, "name": "WhipRight", "easing": { "style": "CubicV2", "direction": "Out" }, "markers": [{ "name": "WhipRight", "value": "slam" }], "joints": { "Root": { "position": [0, -0.3, 0], "rotation": [-5, -24, 0] }, "Waist": { "rotation": [-6, -20, 0] }, "Neck": { "rotation": [8, 34, 0] }, "LeftHip": { "aimAt": [-0.7, -2.93, 0.25] }, "RightHip": { "aimAt": [0.7, -2.93, -0.25] }, "LeftShoulder": { "aim": [-0.4, -0.6, 0.4] }, "LeftElbow": { "bend": 45 }, "RightShoulder": { "aim": [1, 0.15, 0.35] }, "RightElbow": { "bend": 12 } } },
+  { "time": 2.45, "name": "WhipLeft", "easing": { "style": "CubicV2", "direction": "Out" }, "markers": [{ "name": "WhipLeft", "value": "slam" }], "joints": { "Root": { "position": [0, -0.3, 0], "rotation": [-5, 24, 0] }, "Waist": { "rotation": [-6, 20, 0] }, "Neck": { "rotation": [8, -34, 0] }, "LeftHip": { "aimAt": [-0.7, -2.93, 0.25] }, "RightHip": { "aimAt": [0.7, -2.93, -0.25] }, "LeftShoulder": { "aim": [-1, 0.15, 0.35] }, "LeftElbow": { "bend": 12 }, "RightShoulder": { "aim": [-0.25, 0.05, 0.9] }, "RightElbow": { "bend": 35 } } },
+  { "time": 2.95, "name": "Raise", "joints": { "Root": { "position": [0, -0.1, 0], "rotation": [6, 0, 0] }, "Waist": { "rotation": [10, 0, 0] }, "Neck": { "rotation": [-8, 0, 0] }, "LeftHip": { "aimAt": [-0.7, -2.93, 0.25] }, "RightHip": { "aimAt": [0.7, -2.93, -0.25] }, "LeftShoulder": { "aim": [-0.6, 0.95, 0.35] }, "LeftElbow": { "bend": 25 }, "RightShoulder": { "aim": [0.6, 0.95, 0.35] }, "RightElbow": { "bend": 25 } } },
+  { "time": 3.35, "name": "Slam", "easing": { "style": "CubicV2", "direction": "Out" }, "markers": [{ "name": "Slam", "value": "heavy" }], "joints": { "Root": { "position": [0, -0.45, 0], "rotation": [-12, 0, 0] }, "Waist": { "rotation": [-18, 0, 0] }, "Neck": { "rotation": [16, 0, 0] }, "LeftHip": { "aimAt": [-0.7, -2.93, 0.25] }, "RightHip": { "aimAt": [0.7, -2.93, -0.25] }, "LeftShoulder": { "aim": [-0.35, -0.75, 0.7] }, "LeftElbow": { "bend": 18 }, "RightShoulder": { "aim": [0.35, -0.75, 0.7] }, "RightElbow": { "bend": 18 } } },
+  { "time": 4.05, "name": "Release", "easing": { "style": "CubicV2", "direction": "Out" }, "markers": [{ "name": "Release", "value": "scatter" }], "joints": { "Root": { "position": [0, -0.15, 0], "rotation": [8, 0, 0] }, "Waist": { "rotation": [10, 0, 0] }, "Neck": { "rotation": [-8, 0, 0] }, "LeftHip": { "aimAt": [-0.7, -2.93, 0.25] }, "RightHip": { "aimAt": [0.7, -2.93, -0.25] }, "LeftShoulder": { "aim": [-1, 0.25, 0.25] }, "LeftElbow": { "bend": 15 }, "RightShoulder": { "aim": [1, 0.25, 0.25] }, "RightElbow": { "bend": 15 } } },
+  { "time": 4.7, "joints": { "Root": { "position": [0, 0, 0], "rotation": [0, 0, 0] }, "Waist": { "rotation": [0, 0, 0] }, "Neck": { "rotation": [0, 0, 0] }, "LeftHip": { "aimAt": [-0.55, -2.93, 0] }, "RightHip": { "aimAt": [0.55, -2.93, 0] }, "LeftShoulder": { "aim": [-0.15, -1, 0.1] }, "LeftElbow": { "bend": 12 }, "RightShoulder": { "aim": [0.15, -1, 0.1] }, "RightElbow": { "bend": 12 } } }
+] }
+```
+
+A six-beat ability cast designed to drive `templates/vfx/bind.lua`
+([anim-vfx-sync.md](anim-vfx-sync.md)): `Charge` starts a ground aura, `Cast`
+fires tendrils, `WhipRight` and `WhipLeft` sweep targets side to side, `Slam`
+triggers a heavy finisher burst and hitstop, and `Release` scatters targets and
+fades sustained VFX.
+
 ## R6
 
 Many places, combat games especially, give players R6 characters: six blocks
@@ -406,6 +428,48 @@ With no elbow, the whole arm waves, raised out to the side and rocking up and
 down. An R6 arm turns about the top of its inner edge, so one raised past the
 shoulder brushes the head's block: keep the hand out to the side, not over
 the head.
+
+### ShadowWhip (R6, one shot, multi-beat VFX markers, `--grounded`)
+
+```json
+{ "name": "ShadowWhipR6", "rig": "R6", "priority": "Action2", "easing": { "style": "CubicV2", "direction": "InOut" }, "keyframes": [
+  { "time": 0, "joints": { "Root": { "position": [0, 0, 0], "rotation": [0, 0, 0] }, "Neck": { "rotation": [0, 0, 0] }, "LeftShoulder": { "aim": [-0.15, -1, 0.1] }, "RightShoulder": { "aim": [0.15, -1, 0.1] }, "LeftHip": { "aim": [-0.05, -1, 0] }, "RightHip": { "aim": [0.05, -1, 0] } } },
+  { "time": 0.35, "name": "Charge", "markers": [{ "name": "Charge", "value": "ground" }], "joints": { "Root": { "position": [0, 0.18, 0], "rotation": [-8, 0, 0] }, "Neck": { "rotation": [8, 0, 0] }, "LeftShoulder": { "aim": [-0.85, -0.35, 0.35] }, "RightShoulder": { "aim": [0.85, -0.35, 0.35] }, "LeftHip": { "aim": [-0.25, -0.92, 0.32] }, "RightHip": { "aim": [0.25, -0.92, -0.22] } } },
+  { "time": 0.95, "name": "Cast", "markers": [{ "name": "Cast", "value": "tendrils" }], "joints": { "Root": { "position": [0, 0.16, 0], "rotation": [-5, 18, 0] }, "Neck": { "rotation": [5, -18, 0] }, "LeftShoulder": { "aim": [-0.5, -0.7, -0.4] }, "RightShoulder": { "aim": [0.15, 0.12, 1] }, "LeftHip": { "aim": [-0.22, -0.94, 0.25] }, "RightHip": { "aim": [0.22, -0.94, -0.2] } } },
+  { "time": 1.65, "name": "WhipRight", "easing": { "style": "CubicV2", "direction": "Out" }, "markers": [{ "name": "WhipRight", "value": "slam" }], "joints": { "Root": { "position": [0, 0.18, 0], "rotation": [-6, -32, 0] }, "Neck": { "rotation": [6, 26, 0] }, "LeftShoulder": { "aim": [-0.35, -0.65, 0.4] }, "RightShoulder": { "aim": [1, 0.15, 0.3] }, "LeftHip": { "aim": [-0.24, -0.94, 0.25] }, "RightHip": { "aim": [0.24, -0.94, -0.22] } } },
+  { "time": 2.45, "name": "WhipLeft", "easing": { "style": "CubicV2", "direction": "Out" }, "markers": [{ "name": "WhipLeft", "value": "slam" }], "joints": { "Root": { "position": [0, 0.18, 0], "rotation": [-6, 32, 0] }, "Neck": { "rotation": [6, -26, 0] }, "LeftShoulder": { "aim": [-1, 0.15, 0.3] }, "RightShoulder": { "aim": [-0.3, 0.05, 0.9] }, "LeftHip": { "aim": [-0.24, -0.94, -0.22] }, "RightHip": { "aim": [0.24, -0.94, 0.25] } } },
+  { "time": 2.95, "name": "Raise", "joints": { "Root": { "position": [0, 0.12, 0], "rotation": [8, 0, 0] }, "Neck": { "rotation": [-6, 0, 0] }, "LeftShoulder": { "aim": [-0.7, 0.95, 0.35] }, "RightShoulder": { "aim": [0.7, 0.95, 0.35] }, "LeftHip": { "aim": [-0.15, -0.98, 0.12] }, "RightHip": { "aim": [0.15, -0.98, -0.12] } } },
+  { "time": 3.35, "name": "Slam", "easing": { "style": "CubicV2", "direction": "Out" }, "markers": [{ "name": "Slam", "value": "heavy" }], "joints": { "Root": { "position": [0, 0.2, 0], "rotation": [-14, 0, 0] }, "Neck": { "rotation": [12, 0, 0] }, "LeftShoulder": { "aim": [-0.35, -0.75, 0.7] }, "RightShoulder": { "aim": [0.35, -0.75, 0.7] }, "LeftHip": { "aim": [-0.32, -0.88, 0.38] }, "RightHip": { "aim": [0.32, -0.88, -0.3] } } },
+  { "time": 4.05, "name": "Release", "easing": { "style": "CubicV2", "direction": "Out" }, "markers": [{ "name": "Release", "value": "scatter" }], "joints": { "Root": { "position": [0, 0.12, 0], "rotation": [10, 0, 0] }, "Neck": { "rotation": [-6, 0, 0] }, "LeftShoulder": { "aim": [-1, 0.3, 0.25] }, "RightShoulder": { "aim": [1, 0.3, 0.25] }, "LeftHip": { "aim": [-0.18, -0.96, 0.15] }, "RightHip": { "aim": [0.18, -0.96, -0.15] } } },
+  { "time": 4.7, "joints": { "Root": { "position": [0, 0, 0], "rotation": [0, 0, 0] }, "Neck": { "rotation": [0, 0, 0] }, "LeftShoulder": { "aim": [-0.15, -1, 0.1] }, "RightShoulder": { "aim": [0.15, -1, 0.1] }, "LeftHip": { "aim": [-0.05, -1, 0] }, "RightHip": { "aim": [0.05, -1, 0] } } }
+] }
+```
+
+The R6 counterpart to `ShadowWhipR15`: same six marker names and timestamps so
+one `Bind.track` callback table drives both rigs without branching. Because R6
+legs are rigid blocks, `Root` lifts slightly during forward leans so the soles
+do not sink into the floor.
+
+### Fast ability poses on R6
+
+Snappy anime-style casts, whips and slams hit the same few checker failures on
+R6. Fix them at the pose, not by loosening the check:
+
+- **"turns 176° ... twists about itself" on a shoulder.** An arm swung across
+  the body to near half a turn cannot tell which way round it goes. Give the
+  shoulder's `aim` a `bendToward` such as `[0, 1, 0.2]` so the twist keeps one
+  side, or add a key partway.
+- **`groundContact` fails on a wide stance.** An R6 leg turns about its top
+  edge, so a sideways spread sinks the outer corner of the foot into the floor.
+  Use a front/back split instead of a side spread, add a small constant `Root`
+  lift (about `+0.05`) through the stance, do not lean on keys that also yaw
+  the root, and keep the forward lean to about `-12°`.
+- **`velocity` fails on the snap itself.** An impact snap legitimately passes
+  the speed limit. Waive it on purpose (`--waive velocity`) and say so in the
+  report; fix every other failure.
+- **The hit does not read.** Put an anticipation key about 0.1 s before each
+  snap (a small pull the other way) and a marker on the snap key itself, so the
+  VFX lands on the frame the pose arrives ([anim-vfx-sync.md](anim-vfx-sync.md)).
 
 ## NPCs
 

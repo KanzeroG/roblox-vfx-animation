@@ -96,12 +96,52 @@ function Capture.aimFromPlayer(from: Vector3, to: Vector3, height: number?, back
 	return string.format("player camera at %s", tostring(eye))
 end
 
--- Starts watching a handle from Emit's VFX.play or VFX.emit. Call it in the same
--- execute_luau call that started the effect. Holds the effect at its start while
--- its textures load; returns "loaded" or "loading".
-function Capture.start(handle: any, preloadSeconds: number?): string
-	assert(type(handle) == "table" and type(handle.setTimeScale) == "function",
-		"Capture.start needs the handle VFX.play or VFX.emit returned")
+-- Starts watching a handle from Emit's VFX.play/VFX.emit (or a table of handles
+-- / `{ handles = ..., tracks = { track } }` for synchronized animation + VFX
+-- capture). Call it in the same execute_luau call that started the effect.
+-- Holds the effect and any bound AnimationTracks at start while textures load;
+-- returns "loaded" or "loading".
+function Capture.start(target: any, preloadSeconds: number?, extraTracks: { AnimationTrack }?): string
+	local handles: { any } = {}
+	local liveHandles: { any }? = nil
+	local tracks: { AnimationTrack } = {}
+	local primary: any = nil
+
+	if type(target) == "table" and type(target.setTimeScale) == "function" then
+		primary = target
+		table.insert(handles, target)
+	elseif type(target) == "table" then
+		local srcHandles = target.handles or target
+		liveHandles = srcHandles
+		for _, h in srcHandles do
+			if type(h) == "table" and type(h.setTimeScale) == "function" then
+				if not primary then
+					primary = h
+				end
+				table.insert(handles, h)
+			end
+		end
+		if type(target.tracks) == "table" then
+			for _, t in target.tracks do
+				table.insert(tracks, t)
+			end
+		elseif target.track then
+			table.insert(tracks, target.track)
+		end
+	end
+	if extraTracks then
+		for _, t in extraTracks do
+			table.insert(tracks, t)
+		end
+	end
+
+	local function allHandles(): { any }
+		return liveHandles or handles
+	end
+
+	assert(primary ~= nil or #tracks > 0,
+		"Capture.start needs a VFX handle, a list of handles, or { handles = ..., tracks = ... }")
+
 	local c = control()
 	local gen = (c:GetAttribute("Gen") or 0) + 1
 	c:SetAttribute("Gen", gen)
@@ -112,21 +152,49 @@ function Capture.start(handle: any, preloadSeconds: number?): string
 	c:SetAttribute("Status", "ready")
 
 	local function clock(): number
-		return tonumber(handle.time) or 0
+		if #tracks > 0 and tracks[1] then
+			return tracks[1].TimePosition
+		end
+		if primary then
+			return tonumber(primary.time) or 0
+		end
+		return 0
+	end
+	local function isFinished(): boolean
+		if #tracks > 0 and tracks[1] then
+			return not tracks[1].IsPlaying
+		end
+		if primary then
+			return primary.finished == true
+		end
+		return true
 	end
 	local function scale(speed: number)
-		if handle.finished ~= true then
-			handle:setTimeScale(speed)
+		for _, h in allHandles() do
+			if h and h.finished ~= true and type(h.setTimeScale) == "function" then
+				h:setTimeScale(speed)
+			end
+		end
+		for _, t in tracks do
+			if t and t.IsPlaying then
+				t:AdjustSpeed(speed)
+			end
 		end
 	end
 	scale(0)
 
+	local preloadRoots = {}
+	for _, h in handles do
+		if typeof(h.root) == "Instance" then
+			table.insert(preloadRoots, h.root)
+		end
+	end
 	local loaded = true
-	if typeof(handle.root) == "Instance" then
+	if #preloadRoots > 0 then
 		loaded = false
 		task.spawn(function()
 			pcall(function()
-				ContentProvider:PreloadAsync({ handle.root })
+				ContentProvider:PreloadAsync(preloadRoots)
 			end)
 			loaded = true
 		end)
@@ -140,24 +208,31 @@ function Capture.start(handle: any, preloadSeconds: number?): string
 		local handled = 0
 		while c.Parent and c:GetAttribute("Gen") == gen do
 			if c:GetAttribute("Stop") == true then
-				pcall(function()
-					handle:stop()
-				end)
+				for _, h in handles do
+					pcall(function()
+						h:stop()
+					end)
+				end
+				for _, t in tracks do
+					pcall(function()
+						t:Stop(0)
+					end)
+				end
 				c:SetAttribute("Status", "stopped")
 				return
 			end
 			local request = c:GetAttribute("Request") or 0
 			if request > handled then
 				handled = request
-				local target = c:GetAttribute("Target") or 0
+				local targetTime = c:GetAttribute("Target") or 0
 				local slow = c:GetAttribute("Slow") or 0.04
 				local hold = c:GetAttribute("Hold") ~= false
 				local trail = math.min(TRAIL_APPROACH, slow * MAX_WAIT)
 				local approach = math.max(slow * SLOW_APPROACH, if hold then 0 else trail)
 				local started, last, moved = os.clock(), clock(), os.clock()
-				local function playTo(stop: number, speed: number)
+				local function playTo(stopAt: number, speed: number)
 					scale(speed)
-					while clock() < stop and handle.finished ~= true
+					while clock() < stopAt and not isFinished()
 						and os.clock() - started < MAX_WAIT and os.clock() - moved < STALLED do
 						task.wait()
 						local now = clock()
@@ -166,15 +241,15 @@ function Capture.start(handle: any, preloadSeconds: number?): string
 						end
 					end
 				end
-				if clock() < target - approach then
-					playTo(target - approach, 1)
+				if clock() < targetTime - approach then
+					playTo(targetTime - approach, 1)
 				end
-				playTo(target, slow)
+				playTo(targetTime, slow)
 				if hold then
 					scale(0)
 				end
-				local status = if clock() >= target then "done"
-					elseif handle.finished == true or os.clock() - moved >= STALLED then "stalled"
+				local status = if clock() >= targetTime then "done"
+					elseif isFinished() or os.clock() - moved >= STALLED then "stalled"
 					else "capped"
 				c:SetAttribute("Time", clock())
 				c:SetAttribute("Status", status)

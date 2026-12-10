@@ -230,3 +230,20 @@ up.
    `ZOffset` ordering glow < body < rim < core, then `Emit(1)`. Those
    addresses work only on the computer that made them, so upload the sheets
    before shipping.
+
+### Using the layers in an effect
+
+- Give each white layer its own ParticleEmitter and colour it with `Color`;
+  `LightEmission = 1` on glow and core, lower on body and rim. Keep the
+  `ZOffset` order glow < body < rim < core.
+- One-shot flipbooks: `FlipbookLayout = Grid4x4`, `FlipbookMode = OneShot`,
+  `Rate = 0`, and fire with `Emit(1)` (or the emit module's `EmitCount`).
+- A flat ground decal (a crack, a scorch, a crescent on the floor):
+  `Orientation = VelocityPerpendicular`, `EmissionDirection = Top`, a tiny
+  `Speed`, and set `Rotation` per emit to aim a crescent.
+- Strips that run along a path (a tendril's surface, a whip, a trail) are not
+  flipbooks. Draw a tileable strip and put it on a Beam or Trail with
+  `TextureMode = Wrap`.
+- `rbxasset://textures/vfx-preview/...` addresses are local to the computer
+  that staged them. Never commit them into a project or this skill; upload the
+  sheet and swap in the `rbxassetid://` before shipping.

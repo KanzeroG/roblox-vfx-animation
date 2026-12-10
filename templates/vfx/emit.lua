@@ -5,6 +5,8 @@
 --
 --   local VFX = require(game.ReplicatedStorage.VFX.Emit)
 --   local handle = VFX.play(game.ReplicatedStorage.VFX.Slam, hitCFrame)
+--   local aura = VFX.attach(game.ReplicatedStorage.VFX.Aura, character, "RightHand", { follow = "Full", sustained = true })
+--   aura:release()               -- fades out a sustained/attached effect cleanly
 --   handle:freeze(0.06)          -- hitstop
 --   VFX.emit(sword.Blade)        -- an effect already in place (a weapon, an aura)
 --   VFX.play(VFX_FOLDER.Slam, cf, { scale = 0.6, tint = Color3.fromRGB(120, 255, 140) })
@@ -13,7 +15,10 @@
 --
 -- play options: scale (uniform, about the template's pivot), tint (multiplies
 -- every authored colour, so it recolours white textures and only darkens
--- coloured ones), countScale (multiplies EmitCount and Rate; emit() takes it too).
+-- coloured ones), countScale (multiplies EmitCount and Rate; emit() takes it too),
+-- sustained (keep enabled emitters/ribbons/lights alive until handle:release()),
+-- attachTo / anchor (follow a character part/attachment with rig-agnostic R6/R15 lookup),
+-- follow ("Full" | "Position" | "Flat"), offset (CFrame relative to anchor).
 --
 -- Attributes it reads:
 --   ParticleEmitter  EmitDelay, EmitCount (a burst), EmitDuration (emit at Rate for that long)
@@ -98,6 +103,21 @@ function Handle:_emitter(emitter)
 	local count = numberAttribute(emitter, "EmitCount", nil)
 	local duration = numberAttribute(emitter, "EmitDuration", nil)
 	if count == nil and duration == nil then
+		if self._sustained and emitter.Rate > 0 then
+			table.insert(self._emitters, emitter)
+			local authored = emitter.TimeScale
+			self._timeScales[emitter] = authored
+			self._restore[emitter] = { Enabled = emitter.Enabled, TimeScale = authored, Rate = emitter.Rate }
+			emitter.Rate *= self._countScale
+			emitter.Enabled = false
+			self:_at(delay, function()
+				if not self._releasing then
+					emitter.Enabled = true
+				end
+			end)
+			local lifetime = emitter.Lifetime.Max / math.max(authored, 0.05)
+			self._maxLifetime = math.max(self._maxLifetime, lifetime)
+		end
 		return
 	end
 	table.insert(self._emitters, emitter)
@@ -109,6 +129,7 @@ function Handle:_emitter(emitter)
 	emitter.Enabled = false
 	emitter.Rate *= self._countScale
 	local lifetime = emitter.Lifetime.Max / math.max(authored, 0.05)
+	self._maxLifetime = math.max(self._maxLifetime, lifetime)
 	if count ~= nil then
 		local scaled = count * self._countScale
 		local bounded = math.clamp(math.floor(scaled + 0.5), 0, MAX_EMIT_COUNT)
@@ -122,7 +143,9 @@ function Handle:_emitter(emitter)
 	end
 	if duration ~= nil then
 		self:_at(delay, function()
-			emitter.Enabled = true
+			if not self._releasing then
+				emitter.Enabled = true
+			end
 		end)
 		self:_at(delay + duration, function()
 			emitter.Enabled = false
@@ -135,12 +158,30 @@ function Handle:_ribbon(ribbon)
 	local delay = numberAttribute(ribbon, "EmitDelay", 0)
 	local duration = numberAttribute(ribbon, "EmitDuration", nil)
 	if duration == nil then
+		if self._sustained then
+			self._restore[ribbon] = { Enabled = ribbon.Enabled }
+			ribbon.Enabled = false
+			table.insert(self._ribbons, ribbon)
+			self:_at(delay, function()
+				if not self._releasing then
+					ribbon.Enabled = true
+				end
+			end)
+			if ribbon:IsA("Trail") then
+				self._restore[ribbon].Lifetime = ribbon.Lifetime
+				table.insert(self._trails, { trail = ribbon, lifetime = ribbon.Lifetime })
+				self._maxLifetime = math.max(self._maxLifetime, ribbon.Lifetime)
+			end
+		end
 		return
 	end
 	self._restore[ribbon] = { Enabled = ribbon.Enabled }
 	ribbon.Enabled = false
+	table.insert(self._ribbons, ribbon)
 	self:_at(delay, function()
-		ribbon.Enabled = true
+		if not self._releasing then
+			ribbon.Enabled = true
+		end
 	end)
 	self:_at(delay + duration, function()
 		ribbon.Enabled = false
@@ -150,6 +191,7 @@ function Handle:_ribbon(ribbon)
 		self._restore[ribbon].Lifetime = ribbon.Lifetime
 		table.insert(self._trails, { trail = ribbon, lifetime = ribbon.Lifetime })
 		self._ending = math.max(self._ending, delay + duration + ribbon.Lifetime)
+		self._maxLifetime = math.max(self._maxLifetime, ribbon.Lifetime)
 	end
 end
 
@@ -157,13 +199,27 @@ function Handle:_light(light)
 	local delay = numberAttribute(light, "EmitDelay", 0)
 	local duration = numberAttribute(light, "EmitDuration", nil)
 	if duration == nil then
+		if self._sustained then
+			local brightness = light.Brightness
+			self._restore[light] = { Enabled = light.Enabled, Brightness = brightness }
+			light.Enabled = false
+			table.insert(self._lights, light)
+			self:_at(delay, function()
+				if not self._releasing then
+					light.Enabled = true
+				end
+			end)
+		end
 		return
 	end
 	local brightness = light.Brightness
 	self._restore[light] = { Enabled = light.Enabled, Brightness = brightness }
 	light.Enabled = false
+	table.insert(self._lights, light)
 	self:_at(delay, function()
-		light.Enabled = true
+		if not self._releasing then
+			light.Enabled = true
+		end
 	end)
 	self:_over(delay, duration, function(alpha)
 		light.Brightness = brightness * (1 - TweenService:GetValue(alpha, Enum.EasingStyle.Quad, Enum.EasingDirection.Out))
@@ -291,7 +347,57 @@ function Handle:freeze(seconds)
 	end)
 end
 
+-- Gracefully stops emitting on a sustained or attached effect and lets existing
+-- particles and trails fade out before destroying/restoring it.
+function Handle:release(fadeSeconds)
+	if self.finished or self._releasing then
+		return
+	end
+	self._releasing = true
+	self._sustained = false
+	for _, emitter in self._emitters do
+		emitter.Enabled = false
+	end
+	for _, ribbon in self._ribbons do
+		ribbon.Enabled = false
+	end
+	for _, light in self._lights do
+		light.Enabled = false
+	end
+	self._events = {}
+	local waitTime = if fadeSeconds ~= nil then math.max(fadeSeconds, 0) else self._maxLifetime
+	self._ending = self.time + waitTime
+	if waitTime <= 0 and #self._tracks == 0 then
+		self:stop()
+	end
+end
+
+function Handle:_updateFollow()
+	local follow = self._follow
+	if not follow then
+		return
+	end
+	local target = follow.target
+	if not target or not target.Parent then
+		if self._sustained then
+			self:release()
+		end
+		self._follow = nil
+		return
+	end
+	local cf = follow.getCFrame()
+	if not cf then
+		return
+	end
+	if self.root:IsA("Model") then
+		self.root:PivotTo(cf)
+	elseif self.root:IsA("BasePart") then
+		self.root.CFrame = cf
+	end
+end
+
 function Handle:_step(dt)
+	self:_updateFollow()
 	self.time += dt * self._scale
 	local now = self.time
 	local pending = {}
@@ -316,7 +422,7 @@ function Handle:_step(dt)
 		end
 	end
 	self._tracks = running
-	if now >= self._ending and #self._events == 0 and #self._tracks == 0 then
+	if not self._sustained and now >= self._ending and #self._events == 0 and #self._tracks == 0 then
 		self:stop()
 	end
 end
@@ -428,6 +534,130 @@ local function positiveNumber(value, name, default, low, high)
 	return math.clamp(value, low, high)
 end
 
+local function groundDropOf(character)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid and humanoid.RigType == Enum.HumanoidRigType.R6 then
+		return 3
+	end
+	if humanoid and root and root:IsA("BasePart") and humanoid.HipHeight > 0 then
+		return humanoid.HipHeight + root.Size.Y * 0.5
+	end
+	return 3.19
+end
+
+local ANCHOR_SPECS = {
+	Root = { parts = { "HumanoidRootPart" }, attachments = { "RootAttachment" } },
+	Ground = { parts = { "HumanoidRootPart" }, ground = true },
+	Feet = { parts = { "HumanoidRootPart" }, ground = true },
+	Torso = { parts = { "UpperTorso", "Torso" }, attachments = { "BodyFrontAttachment" } },
+	Chest = { parts = { "UpperTorso", "Torso" }, attachments = { "BodyFrontAttachment" } },
+	LowerTorso = { parts = { "LowerTorso", "Torso" } },
+	Head = { parts = { "Head" }, attachments = { "FaceCenterAttachment" } },
+	RightHand = {
+		parts = { "RightHand", "Right Arm" },
+		attachments = { "RightGripAttachment" },
+		r6Offset = CFrame.new(0, -1, 0),
+	},
+	LeftHand = {
+		parts = { "LeftHand", "Left Arm" },
+		attachments = { "LeftGripAttachment" },
+		r6Offset = CFrame.new(0, -1, 0),
+	},
+	RightArm = { parts = { "RightLowerArm", "RightUpperArm", "Right Arm" } },
+	LeftArm = { parts = { "LeftLowerArm", "LeftUpperArm", "Left Arm" } },
+	RightFoot = { parts = { "RightFoot", "Right Leg" }, r6Offset = CFrame.new(0, -1, 0) },
+	LeftFoot = { parts = { "LeftFoot", "Left Leg" }, r6Offset = CFrame.new(0, -1, 0) },
+	Weapon = { prop = "BodyAttach" },
+	OffHand = { prop = "OffHandAttach" },
+	Sheath = { prop = "SheathAttach" },
+}
+
+-- Resolves a rig-agnostic anchor name on an R15 or R6 character (or accepts a
+-- BasePart / Attachment directly). Returns (targetInstance, localOffsetCFrame)
+-- where targetInstance is a BasePart or Attachment, or (nil, nil) if missing.
+function VFX.resolveAnchor(target, anchorName)
+	if typeof(target) ~= "Instance" then
+		return nil, nil
+	end
+	if target:IsA("Attachment") then
+		return target, CFrame.identity
+	end
+	if target:IsA("BasePart") then
+		if typeof(anchorName) == "string" then
+			local att = target:FindFirstChild(anchorName)
+			if att and att:IsA("Attachment") then
+				return att, CFrame.identity
+			end
+		end
+		return target, CFrame.identity
+	end
+	local name = anchorName or "Root"
+	local spec = ANCHOR_SPECS[name]
+	if spec then
+		if spec.prop then
+			local propPart = target:FindFirstChild(spec.prop, true)
+			if propPart and propPart:IsA("BasePart") then
+				return propPart, CFrame.identity
+			end
+			return nil, nil
+		end
+		for _, partName in spec.parts do
+			local part = target:FindFirstChild(partName)
+			if part and part:IsA("BasePart") then
+				if spec.ground then
+					return part, CFrame.new(0, -groundDropOf(target), 0)
+				end
+				if spec.attachments then
+					for _, attName in spec.attachments do
+						local att = part:FindFirstChild(attName)
+						if att and att:IsA("Attachment") then
+							return att, CFrame.identity
+						end
+					end
+				end
+				local isR6Part = partName == "Right Arm" or partName == "Left Arm"
+					or partName == "Right Leg" or partName == "Left Leg"
+				if isR6Part and spec.r6Offset then
+					return part, spec.r6Offset
+				end
+				return part, CFrame.identity
+			end
+		end
+	end
+	-- Direct child part or attachment fallback
+	local direct = target:FindFirstChild(name) or target:FindFirstChild(name, true)
+	if direct and (direct:IsA("BasePart") or direct:IsA("Attachment")) then
+		return direct, CFrame.identity
+	end
+	return nil, nil
+end
+
+local function makeAnchorGetter(target, localOffset, followMode, userOffset)
+	local extra = userOffset or CFrame.identity
+	local mode = followMode or "Full"
+	return function()
+		local base: CFrame
+		if target:IsA("Attachment") then
+			base = target.WorldCFrame * localOffset
+		elseif target:IsA("BasePart") then
+			base = target.CFrame * localOffset
+		else
+			return nil
+		end
+		if mode == "Position" then
+			return CFrame.new(base.Position) * extra
+		elseif mode == "Flat" or mode == "Ground" then
+			local look = base.LookVector * Vector3.new(1, 0, 1)
+			local flat = if look.Magnitude > 1e-4
+				then CFrame.lookAt(base.Position, base.Position + look.Unit)
+				else CFrame.new(base.Position)
+			return flat * extra
+		end
+		return base * extra
+	end
+end
+
 local function start(root, owned, options)
 	options = options or {}
 	local self = setmetatable({
@@ -439,18 +669,24 @@ local function start(root, owned, options)
 		_events = {},
 		_tracks = {},
 		_emitters = {},
+		_ribbons = {},
+		_lights = {},
 		_timeScales = {},
 		_trails = {},
 		_restore = {},
 		_ending = 0,
+		_maxLifetime = 0,
+		_sustained = options.sustained == true,
+		_releasing = false,
+		_follow = options._follow,
 		_onDone = options.onDone,
 		_countScale = positiveNumber(options.countScale, "countScale", 1, 0.01, 10),
 	}, Handle)
 	self:_collect(root)
 	local override = numberAttribute(root, "EffectDuration", nil)
-	if override ~= nil then
+	if override ~= nil and not self._sustained then
 		self._ending = override
-	elseif #self._events == 0 and #self._tracks == 0 then
+	elseif not self._sustained and #self._events == 0 and #self._tracks == 0 then
 		warn(`VFXEmit: nothing under {root:GetFullName()} has EmitCount, EmitDuration or Start/End to play`)
 	end
 	self._ending = math.min(self._ending, MAX_EFFECT_SECONDS)
@@ -465,7 +701,9 @@ end
 -- Clones `template` (a Model or a BasePart), places it at `cframe`, plays it
 -- and destroys the copy when the last particle is gone.
 -- options: { parent: Instance?, timeScale: number?, onDone: (() -> ())?,
---            scale: number?, tint: Color3?, countScale: number? }
+--            scale: number?, tint: Color3?, countScale: number?,
+--            sustained: boolean?, follow: ("Full" | "Position" | "Flat")?,
+--            offset: CFrame? }
 function VFX.play(template, cframe, options)
 	options = options or {}
 	local copy = template:Clone()
@@ -493,9 +731,30 @@ function VFX.play(template, cframe, options)
 	return start(copy, true, options)
 end
 
+-- Clones `template` and attaches it to an R15/R6 character anchor (or any
+-- BasePart / Attachment). Parts remain Anchored and follow on Heartbeat so
+-- Humanoid physics are never disturbed.
+-- anchorName: "Root" | "Ground" | "Torso" | "Head" | "RightHand" | "LeftHand"
+--           | "RightFoot" | "LeftFoot" | "Weapon" | "OffHand" | "Sheath" | part/attachment name.
+-- options: same as VFX.play plus follow ("Full" | "Position" | "Flat") and offset (CFrame).
+function VFX.attach(template, target, anchorName, options)
+	options = options or {}
+	local resolved, localOffset = VFX.resolveAnchor(target, anchorName)
+	if not resolved then
+		warn(`VFXEmit.attach: could not resolve anchor "{tostring(anchorName)}" on {tostring(target)}`)
+		return nil
+	end
+	local defaultMode = if anchorName == "Ground" or anchorName == "Feet" then "Flat" else "Full"
+	local getter = makeAnchorGetter(resolved, localOffset, options.follow or defaultMode, options.offset)
+	local startCf = getter() or CFrame.identity
+	local merged = table.clone(options)
+	merged._follow = { target = resolved, getCFrame = getter }
+	return VFX.play(template, startCf, merged)
+end
+
 -- Plays the effects under `root` where they already are, and restores them
 -- afterwards. For an effect that lives on a weapon or a character.
--- options: { timeScale: number?, onDone: (() -> ())?, countScale: number? }
+-- options: { timeScale: number?, onDone: (() -> ())?, countScale: number?, sustained: boolean? }
 function VFX.emit(root, options)
 	return start(root, false, options)
 end

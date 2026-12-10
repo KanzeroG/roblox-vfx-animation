@@ -1,6 +1,6 @@
 ---
 name: roblox-vfx-animation
-description: Build and tune Roblox visual effects and animations through a Roblox Studio MCP - particles, beams, trails, slashes, hits, explosions, spells, auras, abilities, combat and skill effects sized to R6/R15 characters or to the size the user asks for, camera shake, impact frames, picking layers from a VFX pack, and R15/R6, NPC and creature animations (attacks, idles, walks, runs, rigging loose parts). Also draws VFX textures, sprite sheets and 4x4 flipbooks on their own, without Studio - white layers (hot core, body, rim, glow) assembled in PhotoCraft (mcp__photocraft__* or photocraft-cli), either drawn from polygon points or generated per layer with Codex and matched in PhotoCraft, or drawn with Blender, then checks the per-cell margin; it ships a tested sword-slash layer generator. Use it whenever the user asks for any Roblox effect, animation or VFX texture, even a small one or phrased casually ("bikin vfx", "buatkan efek slash", "animasi serang", "efek skill", "gambar aset VFX di PhotoCraft", "bikin spritesheet slash", "flipbook 4x4"), before drawing any PhotoCraft layer or writing any emitter, texture or KeyframeSequence.
+description: Build and tune Roblox VFX and animation via a Roblox Studio MCP - particles, beams, trails, slashes, hits, explosions, spells, auras, camera shake and impact frames sized to R6/R15 characters or to the size the user asks for; R15/R6, NPC and creature animations (attacks, idles, walks, rigging loose parts); and choreographed abilities where animation markers drive VFX, hitstop, tendrils and target reactions (grab, lift, knockback, ragdoll, fling). Also draws VFX textures, sprite sheets and 4x4 flipbooks without Studio - white layers (core, body, rim, glow) assembled in PhotoCraft from polygon points, per-layer Codex images or Blender; ships a tested sword-slash generator. Use it for any Roblox effect, animation, skill/ultimate or VFX texture, even a small, casual one ("bikin vfx", "efek slash", "animasi serang", "skill ultimate R6", "animasi dan vfx gabung", "musuh kepental/ragdoll", "gambar aset VFX di PhotoCraft", "flipbook 4x4"), before drawing any layer or writing an emitter, texture or KeyframeSequence.
 ---
 
 # Roblox VFX and animation
@@ -107,6 +107,43 @@ Rules for every effect:
   the effect's name and a CFrame, and each client calls `VFX.play`. Damage
   never waits on an effect.
 
+## Choreographed ability (R6/R15 animation + VFX together)
+
+When the request combines character motion with VFX—a sword combo, fire punch,
+ground slam, grab-and-throw, knockback, tendril whip, or anime-style ultimate—load
+[anim-vfx-sync.md](references/anim-vfx-sync.md) alongside the VFX and animation
+guides and run one unified pipeline:
+
+1. **Check the rig (`R6` or `R15`) and write a beat sheet.** Map out the beats
+   (`Charge`, `Cast`, `TrailOn`/`TrailOff`, `WhipRight`/`WhipLeft`, `Slam`,
+   `Hit`, `Release`, `Footstep`) before building anything.
+2. **Author the animation with those markers first.** Compile with
+   `scripts/animate.mjs --grounded --sheet ... --out ...`, inspect the contact
+   sheet, and read `markerTimeline` from its JSON output. Never hardcode
+   `task.wait()` timers next to `track:Play()`.
+3. **Build modular VFX templates** and install `Emit`, `Build`, `Bind`, and
+   `Capture` under `ReplicatedStorage.VFX`. Use `VFX.attach` with logical
+   anchor names (`"Ground"`, `"RightHand"`, `"LeftHand"`, `"Torso"`, `"Weapon"`,
+   `"Root"`) so the exact same code works on both R6 and R15.
+4. **Bind markers with `templates/vfx/bind.lua`.** Use `Bind.track` for
+   marker callbacks, sustained auras/trails (`sustained = true`, auto-released
+   on cancel/stun), `Bind.tendril` for dynamic curved beams to targets,
+   `ctx:hitstop(...)` to freeze animation and VFX in lockstep, and non-drifting
+   `ctx:cameraShake` / `ctx:fovPulse` / `ctx:impactFrame`. Write effects that
+   particles cannot draw (moving part ropes, rebuilt bolts, pulsing cracks) as
+   `ctx:clock(...)` handles so hitstop and cancel reach them too.
+5. **Make the targets react** when the ability grabs, lifts, knocks back,
+   knocks down or flings anyone. NPCs and other players are not the client's
+   to simulate, so animate client-side stand-ins (`Reaction.proxies`), go
+   limp with `Reaction.ragdoll`, steer held bodies by their anchored root
+   (`Reaction.drive`) and throw them on a ballistic arc (`Reaction.launch`).
+   Damage and real positions stay on the server
+   ([anim-vfx-sync.md](references/anim-vfx-sync.md#5-target-reactions-grab-lift-knockback-knockdown-fling)).
+6. **Verify animation and VFX together.** Pass
+   `{ tracks = { track }, handles = session.handles }` to `Capture.start` (or
+   step a playtest showcase) and screenshot every key beat so pose, anchors,
+   target reactions, and VFX are checked on the same frames.
+
 ## Animation workflow
 
 1. Check which rig the place's players use (R15 or R6). Load
@@ -134,7 +171,7 @@ Rules for every effect:
 | Path | What it is |
 | --- | --- |
 | `references/` | The topic guides linked above, plus `tools.md`. |
-| `templates/vfx/` | `emit.lua` (`VFX.play`, `VFX.emit`, slow-mo, hitstop), `build.lua` (instances from JSON steps), `capture.lua` (holds moments for screenshots). |
+| `templates/vfx/` | `emit.lua` (`VFX.play`, `VFX.attach` R6/R15 anchors, `VFX.emit`, `release`, slow-mo, hitstop), `bind.lua` (`Bind.track` marker choreography, `Bind.tendril`, synced hitstop, camera shake/FOV/impact frames, `Bind.onAnimator`, `Bind.clock` for code-driven effects), `reaction.lua` (target reactions: client-side stand-ins, R6/R15 ragdoll, driven and ballistic moves), `build.lua` (instances from JSON steps), `capture.lua` (holds VFX and AnimationTracks together for screenshots). |
 | `scripts/animate.mjs` | Pose compiler, motion checks, contact sheet, and Luau output (Node 18+). |
 | `scripts/rig_model.lua` | Joins a model's loose parts into a Motor6D rig with a root, controller and `AnimRig` declarations. |
 | `scripts/read_rig.lua` | Reads a creature's rig for `animate.mjs --rig-json`. |
@@ -145,5 +182,5 @@ Rules for every effect:
 | `scripts/codex-layer.mjs` | Generates one white texture layer (body, core, rim, glow or sprite) with the Codex CLI's image tool. |
 | `scripts/upload.mjs` | Open Cloud uploads with an API key, the fallback when the Studio MCP's `open_cloud_invoke` is not available (`tools.md`, "Uploading"). |
 | `scripts/inspect-pack.luau` | Searches the VFX Pack, extracts one model, or exports it as `build.lua` steps (`recipe`), with Lune (pinned in `aftman.toml`). |
-| `tests/` | Headless checks: `lune run tests/emit-scale.luau`, `node tests/animate-recipes.mjs`, `node tests/sheet-verify.mjs`. Each one also breaks its target on purpose and must catch it. |
+| `tests/` | Headless checks: `lune run tests/emit-scale.luau`, `lune run tests/reaction.luau`, `node tests/animate-recipes.mjs`, `node tests/sheet-verify.mjs`. Each one also breaks its target on purpose and must catch it. |
 | `assets/VfxPack.rbxm` | The bundled VFX Pack of emitters, meshes, beams, and trails. |

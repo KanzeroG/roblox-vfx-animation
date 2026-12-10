@@ -33,7 +33,7 @@ Use this path when the user asks to inspect the effect in Workspace without Play
 
 ## Installing the player, builder and capture modules
 
-Once per place, check `ReplicatedStorage.VFX` for `Emit`, `Build` and
+Once per place, check `ReplicatedStorage.VFX` for `Emit`, `Build`, `Bind` and
 `Capture`. For each one missing, create a ModuleScript with that name there
 and set its `Source` to the file's text. The simplest way with only
 `execute_luau`: read the file from `SKILL_DIR/templates/vfx/` and send
@@ -56,7 +56,9 @@ serve `templates/vfx/` on localhost and read it with `HttpService:GetAsync`;
 see [engine-traps.md](engine-traps.md#studio-mcp).)
 
 - `Emit` and `Capture` are needed for every effect; `Build` whenever you
-  build from JSON steps.
+  build from JSON steps; `Bind` whenever an effect is driven by an R6/R15
+  character animation (`anim-vfx-sync.md`); `Reaction` (`reaction.lua`, needs
+  `Bind`) when an ability grabs, lifts, knocks back or flings its targets.
 - `require` in edit mode keeps a ModuleScript's first result for the whole
   Studio session. After changing a module, destroy it and create it again
   (new instance) before testing; otherwise the old code runs.
@@ -120,6 +122,10 @@ VFX.play(game.ReplicatedStorage.VFX.Slam, cf, { scale = 0.6, tint = Color3.fromR
    return Capture.start(VFX.play(game.ReplicatedStorage.VFX.Slam, CFrame.new(0, 3, 0)))
    ```
    For the player's view use `Capture.aimFromPlayer(casterPos, effectPos)`.
+   To capture an R6/R15 `AnimationTrack` synced with its `Bind.track` VFX
+   handles, pass `{ tracks = { track }, handles = session.handles }` to
+   `Capture.start` right after `track:Play(0)` so `Capture.step(t)` holds both
+   the character's pose and every spawned particle/tendril on the same frame.
 2. **For each moment, in rising order** (two calls each):
    - `execute_luau`: `return require(game.ReplicatedStorage.VFX.Capture).step(0.1)`
      returns `"<time reached>|done"` (or `stalled`: the effect ended; `capped`:
