@@ -1,8 +1,54 @@
 # Use a project VFX library
 
-Use this when an effect must follow an image reference and the project has a VFX gallery or a collection of prefabs.
+Use this to inspect a Studio VFX library or reuse selected layers from a gallery of prefabs.
 
-The bundled [VFX Pack](../assets/VfxPack.rbxm) works as a source gallery for any Roblox project. Read it when the request gives a reference and asks you to build the effect. Inspect a project-specific library first when the user names one.
+Inspect a project-specific library first when the user names one. The bundled [VFX Pack](../assets/VfxPack.rbxm) is a source gallery when the project lacks a suitable layer.
+
+## Inspect and adapt a Studio prefab
+
+1. Find the named place in Studio and inspect its Edit data model. Locate the
+   library roots with `search_game_tree` and sample relevant effect families.
+   Read the child groups, attachment links, native properties, and attribute
+   values with their types. Use `inspect_instance` for individual samples or a
+   read-only `execute_luau` query for summaries. Use actual instance references
+   when siblings share a name. Give those layers distinct names or recipe IDs
+   in the destination.
+2. Divide a large prefab into callable phases such as charge, release, travel,
+   and impact. Treat sibling variants as candidates and use the effect's
+   controller or a recording to confirm which layers play together. Check which
+   layers belong on the caster, along the path, at contact, or in screen space.
+   Keep shared beam or trail endpoints with their carrier. After copying, check
+   that both links resolve in the destination to the copied attachments or to
+   an intentional target. Judge the layer budget by what overlaps in a beat.
+3. Match the destination player's playback contract. A disabled emitter can have
+   a positive native `Rate` and an `EmitCount` for a one-shot. For a burst-only
+   layer using this skill's player, set `Rate = 0`, keep the numeric `EmitCount`,
+   and omit `EmitDuration`. For a timed stream, author a positive `Rate` and
+   numeric `EmitDuration`. Keep a count on a stream only when it also needs an
+   opening burst. Rebase delays to the chosen phase when it gets its own cue.
+   [Supported attributes and timing](vfx-craft.md#1-where-effects-live-and-how-they-play)
+4. Read native properties and editor attributes independently. For a mesh pulse,
+   set the visible states on the actual `Start` and `End` parts and put numeric
+   timing on their Model or Folder. If an animated width or editor curve is
+   essential, recreate it explicitly with the destination player's clock.
+   [Clocked effects](anim-vfx-sync.md#code-driven-effects-bindclock)
+
+**Place1 samples from Edit mode**
+
+- A slash prefab pairs five disabled particle bursts with three curved beams on
+  the same attachment pair. The beam width properties are about 13.6 studs at
+  both ends, while `Width0` and `Width1` attributes are zero. Use the native
+  widths to read the stored silhouette, then author any width collapse in the
+  player that will run it.
+- A large cannon prefab stores charge variants, a shot, a beam, and an explosion
+  in separate groups. One cone stores two fully transparent parts and a string
+  `Duration` of `"0.2"` on their Model alongside editor transparency settings.
+  With this skill's player, that pair would stay invisible. Convert the intended
+  timing and visible states before previewing the cone.
+
+These observations come from instance properties in Edit mode. Use playback in
+the destination to verify when the layers overlap, how they read at the gameplay
+camera, and whether the effect cleans up after its final beat.
 
 ## Find and extract a layer
 

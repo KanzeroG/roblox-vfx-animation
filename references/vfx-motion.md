@@ -100,6 +100,10 @@ the eye follows the blade around the arc.
   - `TextureSpeed` scrolls the texture along the beam, the one built-in way
     to scroll a texture. Use it for flowing energy, lasers and lightning
     arcs.
+  - For an enclosed energy field, try two Beams sharing the same attachment
+    pair and texture, with opposite `TextureSpeed` signs. A Place1 prefab uses
+    this arrangement in `Stretch` mode. Keep the endpoint order fixed and tune
+    the speeds until both flows read clearly at the gameplay distance.
   - **Launch beams** *(measured)*: a beam whose width starts at 40-200 and
     tweens to 0 over 0.15-0.4 s, with a transparency band that is clear at
     both ends (`0:1, 0.5:0, 1:1`), reads as a streak passing through.
