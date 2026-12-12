@@ -95,14 +95,11 @@ The module only controls what carries these attributes. An emitter with none
 `freeze`. Give it `EmitDuration` if it should slow down and stop with the
 effect.
 
-- **Replication.** Effects are presentation, so play them on clients.
-  - The server decides that something happened and fires an
-    `UnreliableRemoteEvent` with the effect's name and a CFrame. Each client
-    calls `VFX.play`.
-  - Unreliable events drop payloads over 1000 bytes, so send names and
-    numbers, never instances. Load the `roblox-networking` skill for the
-    remote itself.
-  - Never let damage or rewards wait on an effect.
+- **Replication.** A local preview can call `VFX.play` directly. For shared
+  effects, use the project's existing ability or animation cue. When a new
+  message is needed, choose delivery based on whether losing it would leave
+  the client showing the wrong state.
+  [Replication patterns](anim-vfx-sync.md#7-client-server-replication-patterns)
 - **Timing to an animation.** Put a marker on the keyframe where the hit lands
   (`markers: [{ "name": "Impact" }]` in the pose JSON). Play the
   effect from `GetMarkerReachedSignal("Impact")`; see `references/full.md` §2.

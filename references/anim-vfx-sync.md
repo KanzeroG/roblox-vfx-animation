@@ -281,14 +281,19 @@ Effects are presentation; gameplay (damage, stun, knockback, cooldowns) stays on
 the server. Choose the replication path that fits the cue:
 
 1. **Remote-driven abilities (combat skills, projectiles, AoE slams):**
-   - Server validates input, computes targets/hitboxes, and broadcasts an
-     `UnreliableRemoteEvent` (`AbilityFx:FireAllClients(caster, "ShadowSlam", payload)`).
+   - The server validates the action and determines targets. Use an
+     `UnreliableRemoteEvent` for a disposable impact spark. Use an ordered
+     `RemoteEvent` when clients depend on receiving start and stop cues.
+     For an aura that players can join midway through, replicate its active
+     state so each client can render it on arrival and react when it ends.
+     [Roblox remote events](https://create.roblox.com/docs/scripting/events/remote)
    - Every client plays the character animation (or binds to the caster's
      already-playing track) via `Bind.track`, spawning local VFX, tendrils, and
      distance-gated camera shake.
 2. **Animator-driven cosmetic cues (footsteps, weapon trails, idle auras):**
-   - Roblox automatically replicates `AnimationTrack` playback from the owning
-     client's `Animator` to all other clients, including `KeyframeMarker`s.
+   - For a replicated player-character track, bind marker callbacks on each
+     observing client. Use a server-created `Animator`; for NPCs, start the
+     replicated track on the server.
    - On each client, call `Bind.onAnimator(animator, character, animationsMap)`
      once when a character spawns. Whenever that character plays a registered
      animation, every client automatically binds its trails/footsteps/charge

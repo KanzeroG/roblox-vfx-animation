@@ -2,7 +2,7 @@
 
 Use this path to draw particle textures and flipbooks with PhotoCraft running
 headless through its MCP server. Draw shapes procedurally from polygon points,
-or generate them with Codex and use PhotoCraft to clean them. The output is a
+or generate source sprites with an image generator and clean them in PhotoCraft. The output is a
 set of white, transparent 1024 × 1024 sheets. Each layer is tinted by the
 emitter's `Color` in Roblox.
 
@@ -120,7 +120,13 @@ Geometry rules, learned by drawing and reviewing the sheets:
 Use this path when the look matters more than exact frame-to-frame geometry:
 painterly smoke, fire tongues, magic wisps, or a style the user supplies as a
 reference. Follow [Generated textures from a mockup](vfx-textures.md#generated-textures-from-a-mockup).
-Generate one layer at a time with the bundled `scripts/codex-layer.mjs`. It
+For another image generator, request one white silhouette on a transparent
+background per source PNG. Describe the shape, facing direction, and stage.
+Save the PNG where PhotoCraft can read it and check its alpha before placing
+it. A baked checkerboard will appear as an opaque rectangle on export.
+Use the same placement and sheet checks below for either source.
+
+For Codex CLI, use the bundled `scripts/codex-layer.mjs`. It
 runs the Codex CLI's image tool, which needs `npm install -g @openai/codex`
 and `codex login` with a ChatGPT plan that includes image generation (see the
 README's Codex section):
