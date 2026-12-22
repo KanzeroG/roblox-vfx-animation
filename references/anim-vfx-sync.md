@@ -233,8 +233,9 @@ h._onRelease = function(self, fade) --[[ fade out, then ]] self:stop() end
 
 `Bind.clock` steps every handle from one Heartbeat with `dt * timeScale`, so
 `ctx:hitstop`, `Capture` and the track's cancel cleanup treat it like an
-emitter. It starts with `_releasing = false` on purpose: `Bind.track` releases
-handles whose `_releasing` is not nil when the track is cancelled.
+emitter. `Bind.track` releases clocks, tendrils and `sustained` effects when the
+track stops, and lets one-shot bursts finish. A handle you write yourself needs
+`_releaseOnStop = true` to be released too.
 
 Patterns that worked for code-driven pieces:
 - **Thick organic ropes (tendrils, chains, vines, tentacles):** about 15

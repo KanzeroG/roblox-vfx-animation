@@ -1,14 +1,19 @@
-// Runs scripts/animate.mjs over every JSON recipe in references/character-animation.md
+// Runs scripts/animate.mjs over every JSON recipe in references/animation-recipes/
 // and expects each to pass, then breaks a recipe on purpose and expects animate.mjs
 // to catch it. Run with: node tests/animate-recipes.mjs
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const root = new URL("..", import.meta.url);
 const animate = new URL("scripts/animate.mjs", root).pathname.replace(/^\/([A-Za-z]:)/, "$1");
-const doc = readFileSync(new URL("references/character-animation.md", root), "utf8");
+const recipeDir = new URL("references/animation-recipes/", root);
+const doc = readdirSync(recipeDir)
+  .filter((file) => file.endsWith(".md"))
+  .sort()
+  .map((file) => readFileSync(new URL(file, recipeDir), "utf8"))
+  .join("\n");
 const work = mkdtempSync(join(tmpdir(), "animate-recipes-"));
 
 // A recipe is a fenced json block under a "### Name (... )" heading.
@@ -58,9 +63,9 @@ for (const { heading, json, flags } of recipes) {
     }
   }
 }
-if (recipes.length < 5) {
+if (recipes.length < 11) {
   failures++;
-  console.log(`FAIL found only ${recipes.length} recipes; the heading pattern no longer matches the doc`);
+  console.log(`FAIL found only ${recipes.length} recipes; the heading pattern no longer matches the docs, or a recipe file is missing`);
 }
 if (markerChecked < 2) {
   failures++;

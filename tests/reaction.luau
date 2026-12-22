@@ -122,7 +122,7 @@ do
 	h._onScale = function(s)
 		table.insert(scales, s)
 	end
-	check(h._releasing == false, "clock starts with _releasing == false so Bind.track cancel releases it")
+	check(h._releaseOnStop == true, "clock is marked for release when the track stops")
 	step(0.1)
 	check(near(h.time, 0.1), "clock advances by dt")
 	h:setTimeScale(0.5)
@@ -155,6 +155,125 @@ do
 	step(0.016)
 	check(broken.finished, "a clock whose update errors stops instead of erroring every frame")
 end
+
+-- ------------------------------------------------ overlapping hitstops ----
+-- A second hitstop during the first must not save the frozen speed as the one
+-- to restore, or the animation and its effects stay frozen for good.
+do
+	local Bind, _, _, delayed = loadBind("abababab-1")
+	local h = Bind.clock(nil, function() end)
+	h:setTimeScale(0.5)
+	local track = { IsPlaying = true, Speed = 1.5 }
+	function track:AdjustSpeed(speed: number)
+		self.Speed = speed
+	end
+	Bind.hitstop(0.1, { track }, { h })
+	Bind.hitstop(0.2, { track }, { h })
+	delayed[1]()
+	check(track.Speed == 0 and h._scale == 0, "overlapping hitstops stay frozen until the last one ends")
+	delayed[2]()
+	check(track.Speed == 1.5 and h._scale == 0.5, "overlapping hitstops restore the original speeds")
+	Bind.hitstop(0.1, { track }, { h })
+	delayed[3]()
+	check(track.Speed == 1.5 and h._scale == 0.5, "a later hitstop still restores the original speeds")
+
+	-- The same track listed twice in one call, as ctx:hitstop can do.
+	Bind.hitstop(0.1, { track, track }, { h, h })
+	delayed[4]()
+	check(track.Speed == 1.5 and h._scale == 0.5, "a track or handle listed twice is restored")
+
+	-- A track that stops mid-freeze keeps its speed untouched.
+	Bind.hitstop(0.1, { track }, nil)
+	track.IsPlaying = false
+	delayed[5]()
+	track.IsPlaying, track.Speed = true, 2
+	Bind.hitstop(0.1, { track }, nil)
+	delayed[6]()
+	check(track.Speed == 2, "a track stopped mid-hitstop leaves no stale saved speed")
+end
+
+-- ------------------------------------------------- Bind.track cleanup ----
+-- Uses the real emit.lua handles: when the track stops, a one-shot burst still
+-- waiting on its EmitDelay must fire, while looping effects are released.
+local function trackCase(timePosition: number, hardStop: boolean?)
+	local Bind, step, _, delayed, env = loadBind("ffffffff-1")
+	local emitEnv = table.clone(env) :: any
+	emitEnv.Instance = Instance
+	emitEnv.Color3 = roblox.Color3
+	emitEnv.NumberRange = roblox.NumberRange
+	emitEnv.NumberSequence = roblox.NumberSequence
+	emitEnv.NumberSequenceKeypoint = roblox.NumberSequenceKeypoint
+	emitEnv.ColorSequence = roblox.ColorSequence
+	emitEnv.ColorSequenceKeypoint = roblox.ColorSequenceKeypoint
+	local VFX = luau.load(fs.readFile("templates/vfx/emit.lua"), { debugName = "emit.lua", environment = emitEnv })()
+
+	local world = Instance.new("Folder")
+	local function template(attributes: { [string]: number })
+		local block = Instance.new("Part")
+		local emitter = Instance.new("ParticleEmitter")
+		emitter.Rate = 10
+		emitter.TimeScale = 1
+		emitter.Lifetime = roblox.NumberRange.new(1, 1)
+		for name, value in attributes do
+			emitter:SetAttribute(name, value)
+		end
+		emitter.Parent = block
+		return block
+	end
+
+	local onStopped
+	local track = {
+		Length = 1,
+		TimePosition = timePosition,
+		Stopped = { Connect = function(_, fn)
+			onStopped = fn
+			return { Disconnect = function() end }
+		end },
+	}
+	local character = { AncestryChanged = { Connect = function()
+		return { Disconnect = function() end }
+	end } }
+	local session = Bind.track(track, character, { hardStopOnCancel = hardStop })
+
+	local result = { fired = false }
+	local burst = VFX.play(template({ EmitCount = 5, EmitDelay = 0.5 }), CFrame.new(), { parent = world })
+	-- Lune cannot run ParticleEmitter:Emit, so record the pending event instead.
+	burst._events[1].run = function()
+		result.fired = true
+	end
+	local aura = VFX.play(template({}), CFrame.new(), { parent = world, sustained = true })
+	local clock = Bind.clock(nil, function() end)
+	for _, handle in { burst, aura, clock } do
+		session.ctx:keep(handle, "tag")
+	end
+
+	-- handle:freeze and Bind.hitstop overlap on the same handle.
+	aura:setTimeScale(0.5)
+	aura:freeze(0.1)
+	Bind.hitstop(0.2, nil, { aura })
+	aura:freeze(0.3)
+	delayed[1]()
+	delayed[2]()
+	result.heldTogether = aura._scale == 0
+	delayed[3]()
+	result.freezeRestored = aura._scale == 0.5
+
+	step(0.1)
+	onStopped()
+	result.auraReleased = aura._releasing or aura.finished
+	result.clockFinished = clock.finished
+	step(0.5)
+	return result
+end
+for label, position in { ["a natural end"] = 1, ["a cancel"] = 0.3 } do
+	local r = trackCase(position)
+	check(r.fired, `a delayed one-shot burst still fires after {label}`)
+	check(r.heldTogether and r.freezeRestored, "overlapping freeze and hitstop restore the original scale")
+	check(r.auraReleased, `a sustained effect is released on {label}`)
+	check(r.clockFinished, `a clock handle is released on {label}`)
+end
+check(not trackCase(0.3, true).fired, "hardStopOnCancel drops a delayed burst on a cancel")
+check(trackCase(1, true).fired, "hardStopOnCancel leaves a natural end alone")
 
 -- ------------------------------------------------------ Reaction math ----
 local Bind = loadBind("eeeeeeee-1")

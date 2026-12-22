@@ -154,7 +154,7 @@ node SKILL_DIR/scripts/animate.mjs Slash.json --grounded --sheet Slash.png --out
 ```
 
 - Write the animation JSON (the format in `character-animation.md`) to a
-  file. Start from the closest recipe there.
+  file. Start from the closest recipe in `animation-recipes/`.
 - Flags: `--locomotion` for walks and runs, `--grounded` for anything done
   standing, `--waive id,id` to accept a failing check on purpose,
   `--parent game.ServerStorage` for where the KeyframeSequence goes,

@@ -160,15 +160,17 @@ guides and run one unified pipeline:
    [creature-animation.md](references/creature-animation.md). Join loose parts
    into a rig with `scripts/rig_model.lua`, read the rig with
    `scripts/read_rig.lua`, and pass `--rig-json`.
-2. Write the pose JSON from the closest recipe. Run `scripts/animate.mjs` with
-   `--sheet`, look at the sheet, and fix it until every check passes.
+2. Write the pose JSON from the closest recipe, loading only that file from
+   the guide's [recipe table](references/character-animation.md#recipes). Run
+   `scripts/animate.mjs` with `--sheet`, look at the sheet, and fix it until
+   every check passes.
 3. Send the Luau it writes with `execute_luau`, and preview the animation on a
    dummy.
 4. Load tracks through an `Animator` on a `Humanoid` or `AnimationController`,
    and set `AnimationTrack.Priority` deliberately. Use `GetMarkerReachedSignal()` for cosmetic beats
    such as a swing trail or impact flash. Author the cue in the keyframe's
    `markers` list. The server determines whether the hit lands.
-   [Playback details](references/full.md). Use `CubicV2` easing, not legacy `Cubic`
+   [Playback details](references/playback.md). Use `CubicV2` easing, not legacy `Cubic`
    ([engine-traps.md](references/engine-traps.md#animation)).
 5. An NPC needs its own loader: put `templates/npc/ModelAnimate.server.lua` in
    the model and wire its animations through attributes
