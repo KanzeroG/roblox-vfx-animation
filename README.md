@@ -35,6 +35,13 @@ The reference notes come from about 5,000 particle emitters in published effects
 
 <table>
   <tr>
+    <td colspan="2" align="center">
+      <b>Energy collision</b><br>
+      <img src="docs/showcase/energy-collision.webp" alt="A red and a blue energy orb charge, collide and explode into purple energy" width="100%"><br>
+      <sub>An 8-second looping cinematic, built from a longer brief and a reference image. <a href="showcase/EnergyCollision">Source and textures</a></sub>
+    </td>
+  </tr>
+  <tr>
     <td width="50%" align="center">
       <b>Sword slash</b><br>
       <img src="docs/showcase/slash.gif" alt="Sword slash" width="100%"><br>
@@ -60,7 +67,9 @@ The reference notes come from about 5,000 particle emitters in published effects
   </tr>
 </table>
 
-Each effect above was built by the skill from the prompt under it, in an empty test place, with no assets uploaded. Every texture comes from the bundled [VFX Pack](#download-the-vfx-pack) or from Roblox's built-in textures. Every effect can be replayed in Edit mode.
+The four smaller effects were built by the skill from the prompt under them, in an empty test place, with no assets uploaded. Every texture in them comes from the bundled [VFX Pack](#download-the-vfx-pack) or from Roblox's built-in textures. Each of the four can be replayed in Edit mode.
+
+Energy collision goes further: its textures were [generated with Codex CLI](#set-up-codex-cli-for-generated-layers-optional) and cleaned up in PhotoCraft, and a custom Luau module plays it in world space during a playtest. To use it in your own game, upload the textures first; its [README](showcase/EnergyCollision/README.md#textures) explains how.
 
 ## Quick start
 
