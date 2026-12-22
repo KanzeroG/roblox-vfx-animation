@@ -399,6 +399,49 @@ do -- R15 (subset)
 	check(waistSocket ~= nil and waistSocket.Attachment0.CFrame.XVector.Y > 0.99, "R15: Waist cone points up the body")
 end
 
+do -- R15 with AnimationConstraint joints (subset)
+	local m = Instance.new("Model")
+	local hrp, lower, upper = part(m, "HumanoidRootPart"), part(m, "LowerTorso"), part(m, "UpperTorso")
+	local lua = part(m, "LeftUpperArm")
+	local function joint(name, p0, p1, offset, withSocket)
+		local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+		a0.CFrame = CFrame.new(offset)
+		a0.Parent = p0
+		a1.Parent = p1
+		local c = Instance.new("AnimationConstraint")
+		c.Name = name
+		c.Attachment0 = a0
+		c.Attachment1 = a1
+		c.Parent = p1
+		if withSocket then
+			local s = Instance.new("BallSocketConstraint")
+			s.Name = name .. "BallSocket"
+			s.Attachment0 = a0
+			s.Attachment1 = a1
+			s.Parent = p1
+		end
+		return c
+	end
+	local root = joint("Root", hrp, lower, Vector3.zero, false)
+	joint("Waist", lower, upper, Vector3.new(0, 0.2, 0), true)
+	local shoulder = joint("LeftShoulder", upper, lua, Vector3.new(-1, 0.5, 0), true)
+	Reaction.ragdoll(m)
+	check(root.Enabled, "R15 new joints: Root stays enabled")
+	check(not shoulder.Enabled, "R15 new joints: limb AnimationConstraints are disabled")
+	check(not lua:FindFirstChild("LeftShoulderBallSocket").Enabled, "R15 new joints: the rig's own socket is off")
+	local socket
+	for _, d in lua:GetChildren() do
+		if d.ClassName == "BallSocketConstraint" and d.Name ~= "LeftShoulderBallSocket" then
+			socket = d
+		end
+	end
+	check(socket ~= nil and socket.Enabled, "R15 new joints: our socket replaces it")
+	check(
+		socket ~= nil and (socket.Attachment0.CFrame.Position - Vector3.new(-1, 0.5, 0)).Magnitude < 1e-4,
+		"R15 new joints: the socket sits on the shoulder"
+	)
+end
+
 if failures > 0 then
 	print(`reaction: {failures} failure(s)`)
 	process.exit(1)

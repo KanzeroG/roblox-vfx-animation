@@ -190,7 +190,8 @@ does nothing useful.
 | Controlled limp (held, lifted, dragged, whipped, slammed) | `Reaction.ragdoll(body)`, then `Reaction.drive`: only the **anchored HumanoidRootPart** follows the Bezier path | Limbs trail, swing and overshoot by physics. Moving the whole model (`PivotTo`) teleports the limbs and loses the lag |
 | Free flight (fling, scatter, launch) | `Reaction.launch(body, dest, seconds, { spin, onHit })` | Unanchors the root with the ballistic velocity `v = (dest - pos - 0.5*g*T^2) / T`; the engine does the bounces off walls and floor |
 
-- `Reaction.ragdoll` swaps every Motor6D below the root for a limited
+- `Reaction.ragdoll` swaps every joint below the root (`AnimationConstraint` on
+  current R15 avatars, `Motor6D` on R6 and older rigs) for a limited
   `BallSocketConstraint` on R6 and R15 (shoulders about 90°, hips 60°, neck 40°;
   override with the `limits` table) and keeps the root joint. It unanchors
   every part but the root, since Rig Builder dummies come fully anchored. The body's own

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: beam-burst-diagnosis
+expected_outcome: |
+  The agent explains, without Studio, why a Beam-built burst flashes green, grows when its ZOffset is raised, shows square-ended spikes and loses its scripted camera after a respawn, and gives a fix for each cause.

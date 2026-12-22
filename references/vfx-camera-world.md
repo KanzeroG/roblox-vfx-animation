@@ -22,7 +22,16 @@ module does not; write them alongside it when the effect needs them.
 - white: Brightness 1, Saturation -1;
 - the two can overlap about 0.15 s apart.
 
+When several flashes add to one `Saturation`, clamp the sum at -1. Past it the
+hues invert: at -1.3 a violet part renders green *(verified)*, and a violet
+burst flashed lime for a frame that way.
+
 A tinted full-screen flash fading over 0.4 s is a lighter alternative.
+
+**A scripted camera** has to set `CameraType = Scriptable` again whenever it
+finds it changed, not only at the start: when the character spawns, the player
+scripts take the camera back and the effect plays to nobody *(seen in a
+playtest)*.
 
 **Camera shake:** rotation only, gated by distance (150-350 studs). Stop
 every sustained shake. Take each frame's offset back off: the player's
