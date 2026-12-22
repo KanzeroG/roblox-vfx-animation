@@ -78,7 +78,7 @@ The next six were seen while building a multi-target ability in Studio
   `Animator:StepAnimations(0)`. The rig's `Motor6D.Transform` then holds that
   frame. Wait until `track.Length > 0` before you set `TimePosition`.
 - **A full-body track at a high priority hides the default walk.** Priority
-  wins per joint ([full.md](full.md#2-priorities-and-markers)). An idle at
+  wins per joint ([playback.md](playback.md#priorities-and-markers)). An idle at
   `Action` that keys the legs stops the default `Animate` walk from showing on
   those legs. Key only the joints the idle needs, or play it at `Idle`. (From
   the documented priority rules. Not measured here.)

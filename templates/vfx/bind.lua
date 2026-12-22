@@ -197,37 +197,58 @@ function Bind.impactFrame(style: string?, duration: number?, tintColor: Color3?)
 	end)
 end
 
+-- Tracks held by a hitstop: how many hitstops hold each one, and its speed
+-- before the first. Handles keep the same two values in _holds and _heldScale,
+-- shared with the emit module's handle:freeze().
+local heldTracks: { [AnimationTrack]: { holds: number, speed: number } } = {}
+
 -- Freezes AnimationTracks and VFX handles in lockstep for `seconds`, then resumes
--- each one at its previous speed. Safe if any track stops or handle finishes mid-hitstop.
+-- each one at its previous speed. Hitstops may overlap: everything resumes when
+-- the last one ends. Safe if any track stops or handle finishes mid-hitstop.
 function Bind.hitstop(seconds: number, tracks: { AnimationTrack }?, handles: { any }?)
-	local savedTracks: { { track: AnimationTrack, speed: number } } = {}
+	local frozenTracks: { AnimationTrack } = {}
 	if tracks then
 		for _, track in tracks do
 			if track and track.IsPlaying then
-				table.insert(savedTracks, { track = track, speed = track.Speed })
+				local held = heldTracks[track]
+				if not held then
+					held = { holds = 0, speed = track.Speed }
+					heldTracks[track] = held
+				end
+				held.holds += 1
+				table.insert(frozenTracks, track)
 				track:AdjustSpeed(0)
 			end
 		end
 	end
-	local savedHandles: { { handle: any, scale: number } } = {}
+	local frozenHandles: { any } = {}
 	if handles then
 		for _, handle in handles do
 			if handle and not handle.finished and type(handle.setTimeScale) == "function" then
-				local prev = handle._scale or 1
-				table.insert(savedHandles, { handle = handle, scale = prev })
+				if (handle._holds or 0) == 0 then
+					handle._heldScale = handle._scale or 1
+				end
+				handle._holds = (handle._holds or 0) + 1
+				table.insert(frozenHandles, handle)
 				handle:setTimeScale(0)
 			end
 		end
 	end
 	task.delay(math.max(seconds, 0.016), function()
-		for _, entry in savedTracks do
-			if entry.track.IsPlaying then
-				entry.track:AdjustSpeed(entry.speed)
+		for _, track in frozenTracks do
+			local held = heldTracks[track]
+			held.holds -= 1
+			if held.holds == 0 then
+				heldTracks[track] = nil
+				if track.IsPlaying then
+					track:AdjustSpeed(held.speed)
+				end
 			end
 		end
-		for _, entry in savedHandles do
-			if not entry.handle.finished then
-				entry.handle:setTimeScale(entry.scale)
+		for _, handle in frozenHandles do
+			handle._holds -= 1
+			if handle._holds == 0 and not handle.finished then
+				handle:setTimeScale(handle._heldScale)
 			end
 		end
 	end)
@@ -278,9 +299,9 @@ function Bind.clock(duration: number?, update: any?, cleanup: any?)
 		finished = false,
 		duration = duration,
 		_scale = 1,
-		-- `false`, not nil: Bind.track's cleanup releases handles whose
-		-- _releasing is non-nil, so a clocked handle is released on cancel.
 		_releasing = false,
+		-- Bind.track's cleanup releases this handle when the track stops.
+		_releaseOnStop = true,
 		_update = update,
 		_cleanup = cleanup,
 	}
@@ -404,6 +425,7 @@ function Bind.tendril(originTarget: Instance, destTarget: Instance, options: { [
 		finished = false,
 		_scale = 1,
 		_releasing = false,
+		_releaseOnStop = true,
 		_releaseLeft = 0,
 		_releaseDur = 0.25,
 	}
@@ -607,8 +629,9 @@ function Bind.track(track: AnimationTrack, character: Model, config: { [string]:
 			conn:Disconnect()
 		end
 		table.clear(connections)
-		-- Always release sustained/tagged effects (auras, trails, tendrils) so
-		-- interrupts never leak visuals; let one-shot bursts finish naturally
+		-- Always release sustained effects, clocks and tendrils so interrupts
+		-- never leak visuals. One-shot bursts end on their own, so let them
+		-- finish (release() would drop a burst still waiting on its EmitDelay)
 		-- unless hardStopOnCancel is set.
 		for _, handle in activeHandles do
 			if handle and not handle.finished then
@@ -616,7 +639,7 @@ function Bind.track(track: AnimationTrack, character: Model, config: { [string]:
 					if type(handle.stop) == "function" then
 						handle:stop()
 					end
-				elseif handle._sustained or handle._releasing ~= nil then
+				elseif handle._sustained or handle._releaseOnStop then
 					if type(handle.release) == "function" then
 						handle:release()
 					elseif type(handle.stop) == "function" then

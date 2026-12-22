@@ -336,13 +336,19 @@ function Handle:setTimeScale(scale)
 	end
 end
 
--- Hitstop: holds particles and meshes for `seconds` of real time.
+-- Hitstop: holds particles and meshes for `seconds` of real time. Freezes may
+-- overlap each other and Bind.hitstop, which shares _holds and _heldScale; the
+-- effect resumes when the last one ends.
 function Handle:freeze(seconds)
-	local resume = self._scale
+	if self._holds == 0 then
+		self._heldScale = self._scale
+	end
+	self._holds += 1
 	self:setTimeScale(0)
 	task.delay(seconds, function()
-		if not self.finished then
-			self:setTimeScale(resume)
+		self._holds -= 1
+		if self._holds == 0 and not self.finished then
+			self:setTimeScale(self._heldScale)
 		end
 	end)
 end
@@ -666,6 +672,8 @@ local function start(root, owned, options)
 		finished = false,
 		_owned = owned,
 		_scale = 1,
+		_holds = 0,
+		_heldScale = 1,
 		_events = {},
 		_tracks = {},
 		_emitters = {},
