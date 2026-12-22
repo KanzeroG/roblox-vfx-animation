@@ -1,0 +1,14 @@
+{
+	"name": "EnergyCollision",
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"EnergyCollision": { "$path": "src/EnergyCollision" }
+		},
+		"StarterPlayer": {
+			"StarterPlayerScripts": {
+				"EnergyCollisionDemo": { "$path": "demo/EnergyCollisionDemo.client.luau" }
+			}
+		}
+	}
+}
