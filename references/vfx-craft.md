@@ -142,9 +142,11 @@ then `preview_asset`) is worth a look when a texture there matches the style.
   - `ShapeInOut = "Inward"` on a sphere gathers particles toward the centre,
     which suits anticipation.
   - `ShapePartial` on a Disc hollows it into a ring.
-- **Layer order:** `ZOffset` moves a layer toward the camera without changing
-  its size. Scale it with the effect: about ±1 for a 10-stud orb, 0-3 for an
-  impact, and tens of studs for a huge explosion *(measured)*.
+- **Layer order:** `ZOffset` moves a particle layer toward the camera without
+  changing its size. On a Beam it does change it
+  ([engine-traps.md](engine-traps.md#beams-and-the-camera)). Scale it with
+  the effect: about ±1 for a 10-stud orb, 0-3 for an impact, and tens of studs
+  for a huge explosion *(measured)*.
 - **Following a moving source:** `LockedToPart = true` makes particles follow
   the emitter (an aura, a held torch, a spinning model). Leave it off for
   anything thrown off.

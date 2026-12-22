@@ -17,6 +17,13 @@ When the user matches a reference video, ask for still frames or a contact
 sheet and read them as images: no tool here reads a clip. When a step says to
 look, read the PNGs and `screen_capture` results as images yourself.
 
+**Check fast beats frame by frame.** Captures at chosen moments miss a wrong
+frame between them, such as a one-frame flash in the wrong colour. When the
+Studio MCP has `video_capture` and ffmpeg is installed, record a playtest with
+the effect at half speed and make a contact sheet of the hit. `-ss` is the
+time just before it in the recording:
+`ffmpeg -ss 7.8 -i clip.mp4 -vf "fps=50,scale=400:-1,tile=4x4" -frames:v 1 sheet.png`.
+
 ## Workspace preview in Studio Edit mode
 
 Use this path when the user asks to inspect the effect in Workspace without Play.
@@ -189,7 +196,8 @@ takes the loader in `templates/npc/ModelAnimate.server.lua`
 ```luau
 local seq = game.ServerStorage.Animations.Slash
 local dummy = workspace.Rig   -- an R15 rig with a Humanoid
-local animator = dummy.Humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator", dummy.Humanoid)
+local animator = dummy.Humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator")
+animator.Parent = dummy.Humanoid
 local anim = Instance.new("Animation")
 anim.AnimationId = seq:GetAttribute("PreviewId")
 local track = animator:LoadAnimation(anim)
@@ -245,8 +253,9 @@ installed: it cannot disturb the user's open file.
 into every Studio install's `content/textures/vfx-preview/` (Windows only)
 and prints an `rbxasset://textures/vfx-preview/<job>-<name>.png` address for
 each. Set `ParticleEmitter.Texture` to it: it plays as an upload would, on
-this computer only. Studio keeps a file's first image for the session, so a
-redraw gets a new preview (a new job prefix). Replace every preview address
+this computer only. Studio keeps a file's first result for the session, even
+a failed load from before the file existed, so a redraw or a retry gets a new
+preview (a new job prefix). Replace every preview address
 with the uploaded `rbxassetid://<imageId>` before calling the work done.
 
 ## Uploading

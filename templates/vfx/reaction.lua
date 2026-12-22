@@ -186,7 +186,25 @@ local LIMITS: { [string]: { number } } = {
 local UP_JOINTS = { Neck = true, Waist = true }
 Reaction.LIMITS = LIMITS
 
--- Swaps every Motor6D below the root for a limited BallSocketConstraint. The
+-- The two parts of a character joint and where it sits on each. R15 avatars
+-- join with AnimationConstraints; R6 and older saved rigs with Motor6Ds.
+local function jointOf(d: Instance): (BasePart?, BasePart?, Vector3, Vector3)
+	if d:IsA("AnimationConstraint") then
+		local a0, a1 = d.Attachment0, d.Attachment1
+		if a0 and a1 then
+			return a0.Parent :: BasePart, a1.Parent :: BasePart, a0.CFrame.Position, a1.CFrame.Position
+		end
+	elseif d:IsA("Motor6D") then
+		return d.Part0, d.Part1, d.C0.Position, d.C1.Position
+	end
+	return nil, nil, Vector3.zero, Vector3.zero
+end
+
+local function partOf(attachment: Attachment?): BasePart?
+	return if attachment then attachment:FindFirstAncestorWhichIsA("BasePart") else nil
+end
+
+-- Swaps every joint below the root for a limited BallSocketConstraint. The
 -- root joint stays, so the HumanoidRootPart still carries the body: anchor it
 -- and drive its CFrame (Reaction.drive) and the limbs trail, swing and
 -- overshoot by physics. Works on R6 and R15. `limits` overrides LIMITS.
@@ -196,11 +214,10 @@ function Reaction.ragdoll(model: Model, limits: { [string]: { number } }?)
 	end
 	model:SetAttribute("Ragdoll", true)
 	local parts: { BasePart } = {}
-	for _, motor in model:GetDescendants() do
-		if not motor:IsA("Motor6D") then
-			continue
-		end
-		local p0, p1 = motor.Part0, motor.Part1
+	local parentOf: { [BasePart]: BasePart } = {}
+	local descendants = model:GetDescendants()
+	for _, motor in descendants do
+		local p0, p1, at0, at1 = jointOf(motor)
 		if not p0 or not p1 or p0.Name == "HumanoidRootPart" then
 			continue -- RootJoint (R6) and Root (R15) stay
 		end
@@ -208,11 +225,11 @@ function Reaction.ragdoll(model: Model, limits: { [string]: { number } }?)
 		local rot = CFrame.Angles(0, 0, if UP_JOINTS[motor.Name] then math.pi / 2 else -math.pi / 2)
 		local a0 = Instance.new("Attachment")
 		a0.Name = "RagA0_" .. motor.Name
-		a0.CFrame = CFrame.new(motor.C0.Position) * rot
+		a0.CFrame = CFrame.new(at0) * rot
 		a0.Parent = p0
 		local a1 = Instance.new("Attachment")
 		a1.Name = "RagA1_" .. motor.Name
-		a1.CFrame = CFrame.new(motor.C1.Position) * rot
+		a1.CFrame = CFrame.new(at1) * rot
 		a1.Parent = p1
 		local socket = Instance.new("BallSocketConstraint")
 		socket.Attachment0 = a0
@@ -225,6 +242,7 @@ function Reaction.ragdoll(model: Model, limits: { [string]: { number } }?)
 		socket.MaxFrictionTorque = 5
 		socket.Parent = p1
 		motor.Enabled = false
+		parentOf[p1] = p0
 		-- Rig Builder dummies often have every part anchored: free the limbs
 		-- (and torso pieces), leave only the HumanoidRootPart anchored.
 		p1.Anchored = false
@@ -237,6 +255,16 @@ function Reaction.ragdoll(model: Model, limits: { [string]: { number } }?)
 			table.insert(parts, p0)
 		end
 		table.insert(parts, p1)
+	end
+	-- An AnimationConstraint rig brings its own, much stiffer sockets on the same
+	-- joints. Left on, they would override the limits above.
+	for _, d in descendants do
+		if d:IsA("BallSocketConstraint") then
+			local p0, p1 = partOf(d.Attachment0), partOf(d.Attachment1)
+			if p0 and p1 and (parentOf[p1] == p0 or parentOf[p0] == p1) then
+				d.Enabled = false
+			end
+		end
 	end
 	-- A client cannot register PhysicsService collision groups, so stop the
 	-- body's own pieces from jittering against each other pair by pair.

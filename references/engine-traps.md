@@ -58,6 +58,22 @@ The next six were seen while building a multi-target ability in Studio
   (about 1.2 × size), more transparency and a `ZOffset`, and spawn flat
   floor parts at floor + 0.04 studs, never below it.
 
+### Beams and the camera
+
+Seen while building a full-screen effect from Beams (2026-12):
+
+- **`ZOffset` magnifies a Beam.** Unlike a particle, a `FaceCamera` Beam is
+  really drawn nearer, so it grows and slides away from the screen centre. At
+  45 studs with `ZOffset = 14` it came out about 1.45 times the size, while a
+  particle beside it kept its size *(verified side by side)*. To layer Beams
+  without that, multiply their widths and their offsets from the view centre
+  by `(distance - ZOffset) / distance`, or keep `ZOffset` small.
+- **A Beam pushed into the lens ends in a blunt square.** A burst spike ended
+  15 studs from the camera with `ZOffset = 14`, which left about 1 stud, and
+  its soft tip showed as a wide bar with a cut end (one build; in a
+  separate test, Beams without `ZOffset` kept soft tips 4 studs away). Limit
+  how far spikes travel toward the camera, counting `ZOffset`.
+
 ## Animation
 
 - **Legacy `Cubic` easing runs backwards. `CubicV2` does not.** Sampled at a

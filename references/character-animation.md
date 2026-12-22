@@ -291,7 +291,7 @@ its loader, so a spawner that clones the NPC needs nothing else.
    body. With `execute_luau`:
 
    ```lua
-   local npc = game:GetService("Players"):CreateHumanoidModelFromDescription(
+   local npc = game:GetService("Players"):CreateHumanoidModelFromDescriptionAsync(
    	Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
    npc.Name = "Guard"
    npc:PivotTo(CFrame.new(0, 3, 0))
