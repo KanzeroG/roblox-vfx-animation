@@ -26,6 +26,16 @@ When several flashes add to one `Saturation`, clamp the sum at -1. Past it the
 hues invert: at -1.3 a violet part renders green *(verified)*, and a violet
 burst flashed lime for a frame that way.
 
+On a black stage, `Brightness` lifts the black to flat grey and the flash looks
+washed out. Use about 0.15 with Contrast 0.5 there, and let the lit objects
+flash instead.
+
+**Dark, staged lighting.** A saturated lamp colour turns skin into a flat neon
+patch: light characters with a pale tint of it (255, 214, 170 rather than
+255, 170, 82) at low brightness, and keep the strong colour for unlit images,
+flames and glow sprites. Check that coloured surface lights stop short of the
+character (`Range`).
+
 A tinted full-screen flash fading over 0.4 s is a lighter alternative.
 
 **A scripted camera** has to set `CameraType = Scriptable` again whenever it

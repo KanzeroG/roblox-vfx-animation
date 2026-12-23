@@ -32,7 +32,8 @@ glow, and holds the margin. The shapes come from one of two sources:
   shape, copy it and change the centerline, width profile and stage table.
 - **AI-generated source art**, for painterly texture or a supplied style.
   Use the Codex CLI helper (`scripts/codex-layer.mjs` with `--role` and
-  optional `--ref`) or another available image generator the user prefers.
+  optional `--ref`), the Antigravity one (`scripts/agy-layer.mjs`, painted
+  colour art on magenta), or another image generator the user prefers.
   Generate a white body sprite on transparent PNG for each distinct stage.
   In PhotoCraft, align the stages, derive the glow from the body, and mask
   any separately drawn core or rim to the body's silhouette.
@@ -81,7 +82,7 @@ pickup.
    build the instances with `templates/vfx/build.lua`. Load the topics the
    effect needs:
    - [vfx-motion.md](references/vfx-motion.md) for projectiles, trails, beams,
-     slashes, dashes, orbs, and auras;
+     slashes, dashes, orbs, auras, flat puppets, and long creature bodies;
    - [vfx-camera-world.md](references/vfx-camera-world.md) for camera shake,
      FOV, impact frames, lights, craters, and cast poses;
    - [vfx-ground-rocks.md](references/vfx-ground-rocks.md) for debris that

@@ -146,6 +146,35 @@ the eye follows the blade around the arc.
     low camera is edge-on and almost invisible, so check it from the game's
     real camera height.
 
+## Flat puppets and long bodies
+
+For a 2D look (shadow puppets, ink creatures, paper cut-outs), show each image
+on a `SurfaceGui` with `LightInfluence = 0` over an invisible anchored part,
+and move the parts on the client. Tint the image near black for a shadow. A
+shadow needs its own texture: use the painting's alpha with the highlights
+partly cut away, so light seems to pass through carved detail. Swap to the
+painted texture as the piece leaves the surface. Preload both.
+
+A long body follows its head: sample one smooth path by distance, and place
+each piece at `headDistance - offset`. Lay the path so the creature never has
+to turn upside down.
+
+Overlapping flat pieces show every joint in a close shot *(seen in a
+playtest)*, so keep them for a head, a tail or jointed armour. For smooth skin,
+draw the body as one ribbon: a chain of Beams (`FaceCamera = false`, `Stretch`,
+`TextureLength = 1`) whose neighbours share an attachment and a width, with a
+texture that repeats without a seam. Scales, belly ribs and fins repeat at
+different steps: cut each band to whole repeats, then stretch them to one
+period. Make each link's length follow its width so the pattern keeps its
+proportions as the body tapers.
+
+Two sorting traps with a ribbon in front of a large `SurfaceGui` *(both seen in
+a playtest)*. The backdrop sorts by its middle, so parts of the ribbon near its
+far edge vanish behind it when the camera looks from the side: give the
+backdrop's `SurfaceGui` a low `ZOffset` (-40). Do not raise the beams' own
+`ZOffset` instead. It moves each beam toward the camera, so different values
+open gaps between links, and one larger than the camera distance hides them.
+
 ## Orb skeleton
 
 **Orb** (a sustained form: every layer at Speed 0.001, `LockedToPart`, `Rate`

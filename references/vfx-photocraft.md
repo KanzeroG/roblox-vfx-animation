@@ -143,6 +143,26 @@ its orientation. `--ref` attaches the body, so a core or rim keeps the same
 shape and position. The script prints the PNG's path, or the end of the Codex
 log if it fails.
 
+**Antigravity CLI** (`agy`) is the alternative when the user prefers it or
+Codex reports no image tool. It suits full-colour painted pieces (creatures,
+puppets, props, banners) more than white particle layers:
+
+```sh
+node SKILL_DIR/scripts/agy-layer.mjs <read root>/head.jpg "dragon head, side view facing left, ..."
+node SKILL_DIR/scripts/agy-layer.mjs <read root>/tail.jpg --ref <read root>/head.jpg "the dragon's tail, ..."
+```
+
+Make one piece, get its style right, then pass it as `--ref` for the rest so
+the set matches. It returns an opaque JPEG on magenta. Cut it out with
+`doc_place`, then: `layer.rasterize.smartObject`; `select.colorRange {select:
+"sampledColors", color: "#ff00ff", fuzziness: 110, invert: true}`;
+`layer.layerMask.revealSelection` and `.apply`; `layer.matting.colorDecontaminate
+{amount: 100, radius: 4}`; `image.adjustments.hueSaturation` with the magentas
+at saturation -85, lightness -55. Fine detail can keep a purple tint: where red
+exceeds green, limit blue to about the green value. Preview it on a dark and a
+light colour. The reference also pulls the subject: an ogre drawn from a dragon
+reference came back with a dragon's snout, so say what must differ.
+
 Generate each frame or layer as its own PNG into the PhotoCraft read root.
 Each call takes 1 to 6 minutes, so run it in the background. Then
 assemble and clean it in PhotoCraft. This recipe was run end to end on an
