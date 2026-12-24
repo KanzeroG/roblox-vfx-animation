@@ -5,6 +5,8 @@ Clips shown in the main README. Record the GIFs in Roblox Studio from the skill'
 | File | Effect |
 | --- | --- |
 | `energy-collision.webp` | Energy collision, one full 8-second loop |
+| `jaw-shrine.webp` | Jaw shrine domain ultimate |
+| `shadow-puppets.webp` | Wayang kulit shadow-puppet ultimate |
 | `slash.gif` | Sword slash with hit spark |
 | `explosion.gif` | Finishing explosion |
 | `lightning.gif` | Lightning strike |

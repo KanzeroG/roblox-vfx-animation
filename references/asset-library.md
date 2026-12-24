@@ -2,7 +2,7 @@
 
 Use this to inspect a Studio VFX library or reuse selected layers from a gallery of prefabs.
 
-Inspect a project-specific library first when the user names one. The bundled [VFX Pack](../assets/VfxPack.rbxm) is a source gallery when the project lacks a suitable layer.
+Inspect a project-specific library first when the user names one. This skill bundles no assets, so when the project lacks a suitable layer, draw one ([vfx-photocraft.md](vfx-photocraft.md), [vfx-textures.md](vfx-textures.md)) or model it ([vfx-mesh-shapes.md](vfx-mesh-shapes.md)).
 
 ## Inspect and adapt a Studio prefab
 
@@ -52,20 +52,18 @@ camera, and whether the effect cleans up after its final beat.
 
 ## Find and extract a layer
 
-Import the pack into a test place using **Explorer → Insert → Import Roblox Model** and inspect the relevant parts in Studio. Alternatively, use [Lune](https://lune-org.github.io/docs/) to search and extract from the model file without opening it in Studio. Run these commands from the skill folder. With [Aftman](https://github.com/LPGhatguy/aftman), run `aftman install` there first; `aftman.toml` pins the Lune version the script was tested with.
+For a `.rbxm` pack the user supplies, import it into a test place using **Explorer → Insert → Import Roblox Model** and inspect the relevant parts in Studio. Alternatively, use [Lune](https://lune-org.github.io/docs/) to search and extract from the model file without opening it in Studio. Run these commands from the skill folder. With [Aftman](https://github.com/LPGhatguy/aftman), run `aftman install` there first; `aftman.toml` pins the Lune version the script was tested with.
 
 ~~~sh
-lune run scripts/inspect-pack.luau search assets/VfxPack.rbxm "ice spike"
-lune run scripts/inspect-pack.luau search assets/VfxPack.rbxm "gigchain beam"
-lune run scripts/inspect-pack.luau search assets/VfxPack.rbxm "basichit particle"
+lune run scripts/inspect-pack.luau search MyPack.rbxm "ice spike"
 ~~~
 
-The search shows each object's class, size for parts, and the image URI where present. For the long pointed ice example, inspect **VFXPack → ice spike\ → Model → Meshes/iceSpikesSav_Cone.002**. Its bounds are about **1.50 × 8.66 × 2.09 studs**. Preview it from more than one angle and align its long axis with the direction of the effect. Choose a broader piece if the reference calls for an ice wall.
+The search shows each object's class, size for parts, and the image URI where present. Preview a candidate from more than one angle and align its long axis with the direction of the effect.
 
-Pass the selector returned by search to extract a single model. The example selector below matches the slim ice spike in the bundled file. Search again if the file changes.
+Pass the selector returned by search to extract a single model. Selectors are positions in the file, so search again if the file changes.
 
 ~~~sh
-lune run scripts/inspect-pack.luau extract assets/VfxPack.rbxm 1/122/20/10 IceSpike.rbxm
+lune run scripts/inspect-pack.luau extract MyPack.rbxm 1/4/2 IceSpike.rbxm
 ~~~
 
 When a selected Beam or Trail has sibling endpoints, extraction picks a parent containing both attachments and checks the links after serialization. A standalone emitter can be placed under an Attachment or BasePart in the destination.
@@ -75,7 +73,7 @@ When a selected Beam or Trail has sibling endpoints, extraction picks a parent c
 `recipe` writes the same selection as JSON steps for `templates/vfx/build.lua`, so you can read, diff and tune every emitter value as text and rebuild it in any place:
 
 ~~~sh
-lune run scripts/inspect-pack.luau recipe assets/VfxPack.rbxm 1/43 HealAoe.json
+lune run scripts/inspect-pack.luau recipe MyPack.rbxm 1/7 HealAoe.json
 ~~~
 
 - Each class has a fixed property list, named property by property: Part, Attachment, ParticleEmitter, Beam, Trail and the three lights, plus number, string and boolean attributes. Other classes are skipped with their children, and the command lists them.
@@ -85,7 +83,7 @@ lune run scripts/inspect-pack.luau recipe assets/VfxPack.rbxm 1/43 HealAoe.json
 - Build it with `Build.run("game.ReplicatedStorage.VFX.HealAoe", json)`, then play it with `VFX.play` and its `scale`, `tint` and `countScale` options ([tools.md](tools.md)).
 - Pack emitters usually carry no `EmitCount` or `EmitDuration`, so `VFX.play` has nothing to fire. Before you play the effect, add those attributes in the JSON, and `Rate: 0` on burst layers.
 
-Checked 2026-11-14: HealAoe (5 emitters) and a linked Beam rebuilt in Studio with every texture and both links in place.
+Checked 2026-11-14 on one pack effect: HealAoe (5 emitters) and a linked Beam rebuilt in Studio with every texture and both links in place.
 
 ## Pack meshes from code
 

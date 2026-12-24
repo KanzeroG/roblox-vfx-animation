@@ -1,6 +1,6 @@
 # Credits
 
-**KanzeroG** maintains this edition of the skill and added the measured engine traps, Edit-mode previews, surface-matched debris notes, PhotoCraft layer pipeline, Codex layer generator, VFX Pack, showcase and tests.
+**KanzeroG** maintains this edition of the skill and added the measured engine traps, Edit-mode previews, surface-matched debris notes, PhotoCraft layer pipeline, Codex layer generator, showcase and tests.
 
 ## License notice
 

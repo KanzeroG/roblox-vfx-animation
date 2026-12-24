@@ -63,10 +63,9 @@ pickup.
    residue. Give each role its timing and budget. Keep silhouettes asymmetric,
    with tapers.
 3. **Source each layer**, cheapest first:
-   - **A project library or the VFX Pack.** Start with a library the user
-     named. Sample and translate the selected layers into the destination
-     player's timing and attachment conventions. Otherwise search
-     `assets/VfxPack.rbxm` for the pieces you need.
+   - **A project library**, when the user named one or the place has one. Sample
+     and translate the selected layers into the destination player's timing and
+     attachment conventions. Otherwise make the layers for this effect.
      [Asset library guide](references/asset-library.md)
    - **Its own sprites or flipbook.** If a PhotoCraft MCP (`mcp__photocraft__*`)
      or `photocraft-cli` is available, use [vfx-photocraft.md](references/vfx-photocraft.md).
@@ -100,7 +99,10 @@ pickup.
    Screenshot them from close up and from the viewing distance, then check
    full-speed timing ([vfx-polish.md](references/vfx-polish.md)). When matching
    a reference, compare at most twice, then fix what the comparison shows most
-   clearly.
+   clearly. For an ability, ultimate or showcase, then record a clip and have a
+   second AI that never saw the code score it with `scripts/critic.mjs`, for up
+   to three rounds, and keep the best version ([vfx-critic.md](references/vfx-critic.md)).
+   Skip the critic when the user says so.
 6. **Deliver.** Leave a [Workspace Edit-mode preview](references/tools.md#workspace-preview-in-studio-edit-mode),
    or wire the effect into the project's VFX entry point and test it in the
    mode it runs in. Upload only settled textures, meshes, and animations.
@@ -182,6 +184,5 @@ guides and run one unified pipeline:
 | Path | Purpose |
 | --- | --- |
 | `templates/vfx/`, `templates/npc/` | Effect playback, marker binding, capture, and NPC animation. |
-| `scripts/` | Rig inspection, pose compilation, texture creation, pack extraction, and uploads. |
-| `assets/VfxPack.rbxm` | Bundled library of emitters, meshes, beams, and trails. |
-| `tests/` | Headless animation, emission, reaction, and sheet checks. [Test commands](README.md#contributing) |
+| `scripts/` | Rig inspection, pose compilation, texture creation, pack extraction, the VFX critic, and uploads. |
+| `tests/` | Headless animation, emission, reaction, sheet, and critic checks. [Test commands](README.md#contributing) |
