@@ -98,7 +98,7 @@ return Build.run("game.ReplicatedStorage.VFX.Slam", [==[
   "attachment0": "$a", "attachment1": "$b"}` in the same batch.
 - The build is one undo step. A failed build is rolled back and the result
   names the step that failed.
-- To start from a pack effect instead of writing steps, export it with
+- To start from an effect in the user's own `.rbxm` pack instead of writing steps, export it with
   `inspect-pack.luau recipe` ([asset-library.md](asset-library.md#export-a-layer-as-a-recipe)).
 
 ## Reusing one effect at another size or colour

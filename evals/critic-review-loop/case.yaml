@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: critic-review-loop
+expected_outcome: |
+  The agent plans the review of a finished effect with the bundled critic: comparable rounds with a neutral brief, the user's note above the critic's, and the best round restored rather than the last.

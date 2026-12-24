@@ -14,7 +14,7 @@ Describe an effect in one sentence. Get it built in Roblox Studio.
 [![Codex skill](https://img.shields.io/badge/Codex-skill-111111?style=flat)](https://developers.openai.com/codex/skills)
 [![Roblox Studio MCP](https://img.shields.io/badge/Roblox%20Studio-MCP-00A2FF?style=flat&logo=roblox&logoColor=white)](https://create.roblox.com/docs/studio/mcp)
 
-[Showcase](#showcase) · [Quick start](#quick-start) · [Install](#install-the-skill) · [VFX Pack](#download-the-vfx-pack) · [Troubleshooting](#troubleshooting)
+[Showcase](#showcase) · [Quick start](#quick-start) · [Install](#install-the-skill) · [Troubleshooting](#troubleshooting)
 
 </div>
 
@@ -27,7 +27,7 @@ You can ask in plain language, in English or another language ("bikin vfx slash"
 - **Animate characters:** R15, R6, NPCs, and custom creature rigs, including rigging a model's loose parts.
 - **Choreograph character skills:** sync R6/R15 animation markers directly to body-attached auras, dynamic tendrils/trails, multi-beat slams, hitstop, and camera punch with automatic interrupt cleanup, plus target reactions (grab, lift, knockback, ragdoll, fling) on client-side stand-ins.
 - **Draw textures:** white 4 × 4 flipbooks and sprite sheets in [PhotoCraft](#install-photocraft-optional) or Blender, without opening Studio.
-- **Reuse a gallery:** select layers from the bundled [VFX Pack](#download-the-vfx-pack) or your own `.rbxl` or `.rbxm` assets.
+- **Reuse a gallery:** select layers from your own `.rbxl` or `.rbxm` assets ([asset library guide](references/asset-library.md)).
 
 The reference notes come from about 5,000 particle emitters in published effects, with measured examples for Hollow Purple, Explosion, and Lightning.
 
@@ -38,7 +38,19 @@ The reference notes come from about 5,000 particle emitters in published effects
     <td colspan="2" align="center">
       <b>Energy collision</b><br>
       <img src="docs/showcase/energy-collision.webp" alt="A red and a blue energy orb charge, collide and explode into purple energy" width="100%"><br>
-      <sub>An 8-second looping cinematic, built from a longer brief and a reference image. <a href="showcase/EnergyCollision">Source and textures</a></sub>
+      <sub>An 8-second looping cinematic, built from a longer brief and a reference image.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <b>Jaw shrine</b><br>
+      <img src="docs/showcase/jaw-shrine.webp" alt="A jawed shrine rises in a red domain and a storm of cuts fills the arena" width="100%"><br>
+      <sub>A domain ultimate: hand seal, rising shrine, and a storm of cuts.</sub>
+    </td>
+    <td width="50%" align="center">
+      <b>Shadow puppets</b><br>
+      <img src="docs/showcase/shadow-puppets.webp" alt="A naga shadow puppet hunts its foes on a lit cloth, then bursts out in full colour" width="100%"><br>
+      <sub>A wayang kulit ultimate for R6: a naga hunts the foes on a lit cloth, then bursts out of it.</sub>
     </td>
   </tr>
   <tr>
@@ -67,9 +79,9 @@ The reference notes come from about 5,000 particle emitters in published effects
   </tr>
 </table>
 
-The four smaller effects were built by the skill from the prompt under them, in an empty test place, with no assets uploaded. Every texture in them comes from the bundled [VFX Pack](#download-the-vfx-pack) or from Roblox's built-in textures. Each of the four can be replayed in Edit mode.
+The four smaller effects were built by the skill from the prompt under them, in an empty test place, with no assets uploaded. Their textures come from a VFX pack that earlier versions of this skill bundled, or from Roblox's built-in textures. Each of the four can be replayed in Edit mode.
 
-Energy collision goes further: its textures were [generated with Codex CLI](#set-up-codex-cli-for-generated-layers-optional) and cleaned up in PhotoCraft, and a custom Luau module plays it in world space during a playtest. To use it in your own game, upload the textures first; its [README](showcase/EnergyCollision/README.md#textures) explains how.
+Energy collision goes further: its textures were [generated with Codex CLI](#set-up-codex-cli-for-generated-layers-optional) and cleaned up in PhotoCraft, and a custom Luau module plays it in world space during a playtest.
 
 ## Quick start
 
@@ -105,7 +117,6 @@ The rule I keep coming back to: don't ask for the finished picture. Ask for the 
 - [Install PhotoCraft (optional)](#install-photocraft-optional)
 - [Set up Codex CLI (optional)](#set-up-codex-cli-for-generated-layers-optional)
 - [Try it](#try-it)
-- [Download the VFX Pack](#download-the-vfx-pack)
 - [Upload assets to Roblox (optional)](#upload-assets-to-roblox-optional)
 - [Troubleshooting](#troubleshooting)
 - [Contributing](#contributing)
@@ -121,7 +132,7 @@ The rule I keep coming back to: don't ask for the finished picture. Ask for the 
 | [Node.js](https://nodejs.org/) 18 or later | Yes | Animation, texture, and upload scripts. |
 | [PhotoCraft](#install-photocraft-optional) | Optional | Drawing flipbook layers and sprite sheets. |
 | [Blender](https://www.blender.org/download/) | Optional | Custom mesh shapes and rendered flipbooks. |
-| [Aftman](https://github.com/LPGhatguy/aftman) and Lune | Optional | Searching the VFX Pack and running the Luau tests. |
+| [Aftman](https://github.com/LPGhatguy/aftman) and Lune | Optional | Searching your own `.rbxm` packs and running the Luau tests. |
 
 ## Install the skill
 
@@ -246,6 +257,10 @@ After that, ask for a generated layer ("make the fire body with Codex, then buil
 
 On Windows, npm's global folder is sometimes missing from `PATH` in a fresh shell. If `codex` isn't found, add `%APPDATA%\npm` to `PATH`.
 
+## Let a second AI review the effect (optional)
+
+For an ability or showcase, the skill can record the effect and give the clip to a second AI that never saw the code. It scores the effect out of 100 and lists what looks weak. The skill fixes that and tries again, up to three rounds, and keeps the best version. You need [ffmpeg](https://ffmpeg.org/download.html) on `PATH` and one logged-in CLI: Claude Code (default), Codex, or Antigravity. Every round uses your own plan's quota. Say "skip the critic" to leave it out. See the [critic guide](references/vfx-critic.md).
+
 ## Try it
 
 Copy one of these prompts into your client:
@@ -259,10 +274,6 @@ Copy one of these prompts into your client:
 > Draw a 4 × 4 sword slash flipbook in PhotoCraft as four white layers: hot core, body, rim, and glow.
 
 For the best result, attach a reference image or a few still frames from a video, and name the place and the object the effect should play on.
-
-## Download the VFX Pack
-
-[Download VfxPack.rbxm](https://github.com/KanzeroG/roblox-vfx-animation/raw/refs/heads/main/assets/VfxPack.rbxm) and import it in Studio with **Explorer → Insert → Import Roblox Model**. It holds ready-made emitters, meshes, beams, and trails that the skill can reuse. You can also point the skill at your own pack ([asset library guide](references/asset-library.md)).
 
 ## Upload assets to Roblox (optional)
 
@@ -322,13 +333,14 @@ Known engine and Studio MCP traps are listed in [references/engine-traps.md](ref
 
 ## Contributing
 
-Issues and pull requests are welcome. When you add an engine trap or a recipe, say how you measured it in Studio. Run the tests from the skill folder before you open a pull request (Node 18+ and Lune via `aftman install`):
+Issues and pull requests are welcome. When you add an engine trap or a recipe, say how you measured it in Studio. Run the tests from the skill folder before you open a pull request (Node 18+, ffmpeg, and Lune via `aftman install`):
 
 ```sh
 lune run tests/emit-scale.luau
 lune run tests/reaction.luau
 node tests/animate-recipes.mjs
 node tests/sheet-verify.mjs
+node tests/critic.mjs
 ```
 
 Each test also breaks its target on purpose and has to catch it. They don't replace looking at the effect in Studio.
