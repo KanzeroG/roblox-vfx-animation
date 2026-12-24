@@ -13,7 +13,8 @@ const doc = readdirSync(recipeDir)
   .filter((file) => file.endsWith(".md"))
   .sort()
   .map((file) => readFileSync(new URL(file, recipeDir), "utf8"))
-  .join("\n");
+  .join("\n")
+  .replaceAll("\r\n", "\n"); // Git on Windows can check the docs out with CRLF
 const work = mkdtempSync(join(tmpdir(), "animate-recipes-"));
 
 // A recipe is a fenced json block under a "### Name (... )" heading.
