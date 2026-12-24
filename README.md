@@ -26,6 +26,7 @@ You can ask in plain language, in English or another language ("bikin vfx slash"
 - **Size effects to your avatars:** by default, effects are sized against your game's R6 or R15 character height. If you ask for a size ("60 studs", "a huge explosion", "as big as the tower"), the skill follows your request instead.
 - **Animate characters:** R15, R6, NPCs, and custom creature rigs, including rigging a model's loose parts.
 - **Choreograph character skills:** sync R6/R15 animation markers directly to body-attached auras, dynamic tendrils/trails, multi-beat slams, hitstop, and camera punch with automatic interrupt cleanup, plus target reactions (grab, lift, knockback, ragdoll, fling) on client-side stand-ins.
+- **Bend meshes live:** seas, long creatures, and water crowns that move every frame, with textures painted in code and nothing uploaded ([live surface guide](references/vfx-live-surface.md)). Best for short cutscenes, because it costs CPU every frame.
 - **Draw textures:** white 4 × 4 flipbooks and sprite sheets in [PhotoCraft](#install-photocraft-optional) or Blender, without opening Studio.
 - **Reuse a gallery:** select layers from your own `.rbxl` or `.rbxm` assets ([asset library guide](references/asset-library.md)).
 
