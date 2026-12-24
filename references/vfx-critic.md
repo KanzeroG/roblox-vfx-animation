@@ -21,6 +21,11 @@ worst issues with the time they show, and what a fix must not lose.
   The result lists the video's path. Use the player's camera, with the caster and
   target in frame: an effect can look clear close up and fall apart at gameplay
   distance. Keep the Studio window uncovered. A clip the user recorded works too.
+- Look at the first sheet before you spend the next round. The critic only reports
+  that something is missing, and the cause can be the recording. In one test an
+  `AlwaysOnTop` BillboardGui glow was on in the game but absent from the video, and
+  a caster far from any player was removed by `StreamingEnabled`. Turn
+  `AlwaysOnTop` off, and set a demo rig's `ModelStreamingMode` to `Persistent`.
 - No clip? Save 6 to 12 stills of the beats in one folder, numbered in order, and
   pass the folder. The critic then judges motion from the stills, so check the
   timing yourself.
@@ -67,7 +72,8 @@ node SKILL_DIR/scripts/critic.mjs clip.mp4 --out vfx_review/frost_grab \
 Stop after three rounds, or earlier when the remaining issues are taste or the
 score has stopped rising. The points are a noisy opinion: the same clip scored 62
 and then 59 with the same critic (2026-12-24). Treat a difference under about 5
-as a tie and compare the two rounds' sheets yourself.
+as a tie and compare the two rounds' sheets yourself. A full run on a new cutscene
+went 48, 55, 61, and the sheets improved in the same order.
 
 ## Finish
 

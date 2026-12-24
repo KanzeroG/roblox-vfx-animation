@@ -76,7 +76,9 @@ pickup.
      volume, render a flipbook from a 3D scene
      ([vfx-rendered-flipbooks.md](references/vfx-rendered-flipbooks.md)).
    - **Meshes** such as crescents, rings, swirls, and domes:
-     [vfx-mesh-shapes.md](references/vfx-mesh-shapes.md).
+     [vfx-mesh-shapes.md](references/vfx-mesh-shapes.md). For a painted surface that
+     bends every frame, such as a sea or a long creature, use
+     [vfx-live-surface.md](references/vfx-live-surface.md).
 4. **Build in Studio.** Install the emit module (`templates/vfx/emit.lua`) and
    build the instances with `templates/vfx/build.lua`. Load the topics the
    effect needs:
